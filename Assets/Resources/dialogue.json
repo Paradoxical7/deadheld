@@ -1321,7 +1321,9 @@
       "has_plate",
       "has_wrench"
     ],
-    "sets": []
+    "sets": [
+      "delivered_wrench_plate"
+    ]
   },
   {
     "id": "JU_S7_002_Y",
@@ -1337,7 +1339,9 @@
       "has_plate",
       "has_wrench"
     ],
-    "sets": []
+    "sets": [
+      "delivered_wrench_plate"
+    ]
   },
   {
     "id": "JU_S7_003_R",
@@ -1804,7 +1808,9 @@
     "needs": [
       "met_engineer"
     ],
-    "sets": []
+    "sets": [
+      "heard_minerva_story_1"
+    ]
   },
   {
     "id": "SA_S8b_007_Y",
@@ -1819,7 +1825,9 @@
     "needs": [
       "met_engineer"
     ],
-    "sets": []
+    "sets": [
+      "heard_minerva_story_1"
+    ]
   },
   {
     "id": "SA_S8b_008_R",
@@ -1899,7 +1907,10 @@
       "has_recording",
       "has_vial"
     ],
-    "sets": []
+    "sets": [
+      "delivered_recording",
+      "delivered_vial"
+    ]
   },
   {
     "id": "JU_S9_002_Y",
@@ -1931,7 +1942,10 @@
       "has_recording",
       "has_vial"
     ],
-    "sets": []
+    "sets": [
+      "delivered_recording",
+      "delivered_vial"
+    ]
   },
   {
     "id": "JU_S9_004_R",
@@ -2143,7 +2157,9 @@
     "needs": [
       "has_recording"
     ],
-    "sets": []
+    "sets": [
+      "heard_minerva_story_2"
+    ]
   },
   {
     "id": "SA_S10_004_Y",
@@ -2158,7 +2174,9 @@
     "needs": [
       "has_recording"
     ],
-    "sets": []
+    "sets": [
+      "heard_minerva_story_2"
+    ]
   },
   {
     "id": "SA_S10_005_R",
@@ -2372,7 +2390,9 @@
     "needs": [
       "has_pillow"
     ],
-    "sets": []
+    "sets": [
+      "delivered_pillow"
+    ]
   },
   {
     "id": "JU_S13_002_Y",
@@ -2387,7 +2407,9 @@
     "needs": [
       "has_pillow"
     ],
-    "sets": []
+    "sets": [
+      "delivered_pillow"
+    ]
   },
   {
     "id": "JU_S13_003_R",
@@ -3162,7 +3184,8 @@
     "voiced": true,
     "note": "",
     "needs": [
-      "asked_for_core"
+      "asked_for_core",
+      "has_headphones"
     ],
     "sets": []
   },
@@ -3549,7 +3572,9 @@
     "needs": [
       "has_core"
     ],
-    "sets": []
+    "sets": [
+      "asked_what_for"
+    ]
   },
   {
     "id": "JU_S16_006_Y",
@@ -3564,7 +3589,9 @@
     "needs": [
       "has_core"
     ],
-    "sets": []
+    "sets": [
+      "asked_what_for"
+    ]
   },
   {
     "id": "JU_S16_007_R",
@@ -3925,7 +3952,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "has_headphones"
+    ],
     "sets": []
   },
   {
@@ -3938,7 +3967,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "has_headphones"
+    ],
     "sets": []
   },
   {
@@ -3951,7 +3982,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "has_headphones"
+    ],
     "sets": []
   },
   {
@@ -3964,7 +3997,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "has_headphones"
+    ],
     "sets": []
   },
   {
@@ -5153,7 +5188,9 @@
     "voiced": true,
     "note": "",
     "needs": [],
-    "sets": []
+    "sets": [
+      "read_plaque_late"
+    ]
   },
   {
     "id": "SH_E3_003_R",
