@@ -74,7 +74,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "read_bay_tag"
+    ],
     "sets": []
   },
   {
@@ -1849,7 +1851,9 @@
     "needs": [
       "met_engineer"
     ],
-    "sets": []
+    "sets": [
+      "told_minerva_about_nora"
+    ]
   },
   {
     "id": "SA_S8b_009",
@@ -1978,7 +1982,9 @@
       "has_recording",
       "has_vial"
     ],
-    "sets": []
+    "sets": [
+      "knows_julio_family"
+    ]
   },
   {
     "id": "JU_S9_005",
@@ -2104,7 +2110,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "has_recording"
+    ],
     "sets": []
   },
   {
@@ -2117,7 +2125,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "has_recording"
+    ],
     "sets": []
   },
   {
@@ -2130,7 +2140,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "has_recording"
+    ],
     "sets": []
   },
   {
@@ -2143,7 +2155,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "has_recording"
+    ],
     "sets": []
   },
   {
@@ -2156,7 +2170,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "has_recording"
+    ],
     "sets": [
       "heard_minerva_story_2"
     ]
@@ -2690,7 +2706,9 @@
     "needs": [
       "knows_julio_family"
     ],
-    "sets": []
+    "sets": [
+      "wiped_marisols_glass"
+    ]
   },
   {
     "id": "SH_S13b_013",
@@ -2717,7 +2735,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2730,7 +2750,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2743,7 +2765,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2756,7 +2780,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2769,7 +2795,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2782,7 +2810,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2795,7 +2825,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2808,7 +2840,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2821,7 +2855,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2834,7 +2870,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2847,7 +2885,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2860,7 +2900,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2873,7 +2915,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2886,7 +2930,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2899,7 +2945,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2912,7 +2960,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2925,7 +2975,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2938,7 +2990,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": [
       "has_headphones",
       "heard_minerva_story_3"
@@ -2954,7 +3008,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2967,7 +3023,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2980,7 +3038,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -3212,7 +3272,9 @@
     "needs": [
       "asked_for_core"
     ],
-    "sets": []
+    "sets": [
+      "knows_they_are_people"
+    ]
   },
   {
     "id": "SH_S15_009",
@@ -3454,7 +3516,8 @@
     "voiced": true,
     "note": "",
     "needs": [
-      "has_core"
+      "has_core",
+      "wiped_marisols_glass"
     ],
     "sets": []
   },
@@ -3591,7 +3654,8 @@
     "voiced": true,
     "note": "",
     "needs": [
-      "has_core"
+      "has_core",
+      "knows_they_are_people"
     ],
     "sets": []
   },
@@ -3606,7 +3670,8 @@
     "voiced": true,
     "note": "",
     "needs": [
-      "has_core"
+      "has_core",
+      "knows_they_are_people"
     ],
     "sets": []
   },
@@ -3806,7 +3871,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "fixed_minerva_lamp"
+    ],
     "sets": []
   },
   {
@@ -4808,7 +4875,9 @@
     "voiced": true,
     "note": "",
     "needs": [],
-    "sets": []
+    "sets": [
+      "returned_headphones"
+    ]
   },
   {
     "id": "JU_S19_001_G",
@@ -6054,9 +6123,7 @@
     "voiced": true,
     "note": "",
     "needs": [],
-    "sets": [
-      "has_core"
-    ]
+    "sets": []
   },
   {
     "id": "SH_E13_001",
