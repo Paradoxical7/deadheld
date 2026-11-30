@@ -11,6 +11,8 @@ public class NpcInteract : MonoBehaviour
     [SerializeField] private float promptHeight = 2.1f;
     // Optional: the NPC's Animator, so talking can switch her into the Talk animation
     [SerializeField] private Animator npcAnimator;
+    // Plays Minerva's S3 and S4 lines from dialogue.json
+    [SerializeField] private DialoguePlayer dialoguePlayer;
     [SerializeField, TextArea] private string[] lines =
     {
         "You're awake... good. Not many come out of cryo anymore.",
@@ -28,7 +30,8 @@ public class NpcInteract : MonoBehaviour
     private int lineIndex;
     private string[] current;
     private TankController player;
-
+    // True while dialoguePlayer is playing S3 or S4
+    private bool storyTalk;
     // NpcPatrol stops walking while the player is close or talking.
     public bool Busy => playerInside || talking;
     public Transform Player => player != null ? player.transform : null;
@@ -36,8 +39,21 @@ public class NpcInteract : MonoBehaviour
     public Animator NpcAnimator=>npcAnimator;
 
     // Play Mode Options skips the reload, so these keep their last-session values.
-    private void OnEnable() { playerInside = false; talking = false; lineIndex = 0; }
+    private void OnEnable()
+    {
+        playerInside=false; talking=false;lineIndex=0;
+        storyTalk=false;
+        //Hear when DialoguePlayer ends a section
+        if(dialoguePlayer!=null)
+        dialoguePlayer.Finished += OnStoryDone;
+    }
 
+    // Stop listening while this NPC is disabled
+    private void OnDisable()
+    {
+        if(dialoguePlayer!=null)
+        dialoguePlayer.Finished -= OnStoryDone;
+    }
     private void OnTriggerEnter(Collider other)
     {
         if (!other.CompareTag("Player")) return;
@@ -124,6 +140,26 @@ public class NpcInteract : MonoBehaviour
         if (!gm.parasiteActive) gm.ActivateParasite();
     }
 
+    //Which story section the next talk plays, or null
+    // once both are heard ( then the repeat line plays).
+    private string StorySection()
+    {
+        var gm=GameManager.Instance;
+        if(gm==null) return null;
+        if(!gm.HasFlags(new[] { "met_student" }))
+            return "S3";
+        if(!gm.HasFlags(new[] { "knows_engineering" }))
+            return "S4";
+        return null; // both heard: the repeat line plays
+    }
+
+    // DialoguePlayer finished a sectin: same hand-off as the old lines
+    private void OnStoryDone()
+    {
+        if(!storyTalk) return; // another script's talk
+        storyTalk=false;
+        EndTalk(true);
+    }
     private void PlacePrompt()
     {
         Camera cam = ViewCamera();
