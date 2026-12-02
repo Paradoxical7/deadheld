@@ -177,7 +177,11 @@ public class NpcInteract : MonoBehaviour
             return "S3";
         if(!gm.HasFlags(new[] { "knows_engineering" }))
             return "S4";
-        return null; // both heard: the repeat line plays
+        // Deimos asked for the vial: she has S8 ready
+        if(gm.HasFlags(new[] { "asked_for_vial" }) 
+            && !gm.HasFlags(new[] { "has_recording"}))
+            return "S8";
+        return null;
     }
 
     // DialoguePlayer finished a sectin: same hand-off as the old lines

@@ -24,6 +24,8 @@ public class StoryPickup : MonoBehaviour
     // Optional: example lines from dialogue.json (e.g. SH_E6_002);
     // Only the version for the current timer stage plays
     [SerializeField] private string[] lineIds;
+    // Optional: a whole scene from dialogue.json, e.g. S5
+    [SerializeField] private string section="";
     // The on-screen panel and its text(reuse the dialogue panel)
     [SerializeField] private GameObject textPanel;
     [SerializeField] private TMP_Text panelText;
@@ -117,6 +119,10 @@ public class StoryPickup : MonoBehaviour
             pages.Add(documentText);
         // G, Y, or R right now ("G" if theres no GameManager)
         string stage=gm!=null ? gm.GetStage() : "G";
+        // A whole scene first, if one is typed
+        if(!string.IsNullOrEmpty(section))
+            foreach(var l in DialogueDatabase.GetSection(section))
+                AddLine(l, gm, stage);
         if(lineIds!=null)
         {
             foreach(var id in lineIds)
@@ -128,14 +134,7 @@ public class StoryPickup : MonoBehaviour
                     Debug.LogWarning("No dialogue line " + id, this);
                     continue;
                 }
-                // Skip lines whose flags are't set yet
-                if(gm!=null && !gm.HasFlags(line.needs))
-                    continue;
-                // Keep only this stage's version (or "any time")
-                if(!string.IsNullOrEmpty(line.stage) && line.stage!=stage) continue;
-                pages.Add(line.speaker + ": " + line.text);
-                // Clue lines set flags too, e.g. read_power_log
-                if(gm!=null) gm.SetFlags(line.sets);
+                AddLine(line, gm, stage);
             }
         }
 
@@ -152,6 +151,18 @@ public class StoryPickup : MonoBehaviour
         panelText.text=pages[0];
     }
     
+    // Adds a line as a page if its flags and stage allow it
+    private void AddLine(DialogueLine line, GameManager gm, string stage)
+    {
+        // Skip lines whose flags aren't set yet
+        if(gm!= null && !gm.HasFlags(line.needs)) return;
+        // Keep only this stage's version (or "any time")
+        if(!string.IsNullOrEmpty(line.stage)
+            && line.stage!=stage) return;
+        pages.Add(line.speaker+": "+line.text);
+        // Lines set flags too, e.g. asked_for_vial
+        if(gm!=null) gm.SetFlags(line.sets);
+    }
     // Next page, or close the panel after the last one
     private void NextPage()
     {
