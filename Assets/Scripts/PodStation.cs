@@ -66,7 +66,8 @@ public class Pod : MonoBehaviour
     // Lets you flip the state in the Inspector while in Play mode
     void OnValidate()
     {
-        if (Application.isPlaying &&podLight != null && creature != null)
+        // Skip the prefab asset; only pods in a scene
+        if(Application.isPlaying && gameObject.scene.IsValid() && podLight != null && creature != null)
         {
             SetState(state);
         }

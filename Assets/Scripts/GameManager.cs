@@ -243,6 +243,8 @@ public class GameManager : MonoBehaviour
             Rigidbody rb = p.GetComponent<Rigidbody>();
             if (rb != null) { rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero; }
             if (cc != null) cc.enabled = true;
+            // He may be between camera zones
+            CameraZone.ShowNearest(returnPosition);
         }
         hasReturnPoint = false;
     }

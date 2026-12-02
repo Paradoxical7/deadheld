@@ -32,8 +32,16 @@ public class NpcInteract : MonoBehaviour
     private TankController player;
     // True while dialoguePlayer is playing S3 or S4
     private bool storyTalk;
+    // Frame the last talk ended on, to ignore that E press
+    private int endedFrame=-1;
     // NpcPatrol stops walking while the player is close or talking.
-    public bool Busy => playerInside || talking;
+    public bool Busy => CanTalk || talking;
+    // NpcPatrol sets this while she walks to the hub
+    public bool Travelling { get; set;}
+    // No prompt and no talk until she gets there
+    private bool CanTalk => playerInside && !Travelling;
+    // NpcPatrol waits for this before she leaves
+    public bool Talking => talking;
     public Transform Player => player != null ? player.transform : null;
     // Npc Patrol reads this to switch the walk animation on and off
     public Animator NpcAnimator=>npcAnimator;
@@ -70,20 +78,22 @@ public class NpcInteract : MonoBehaviour
     {
         if (prompt != null)
         {
-            bool show = playerInside && !talking;
+            bool show=CanTalk && !talking;
             prompt.SetActive(show);
             if (show) PlacePrompt();
         }
 
         var kb = Keyboard.current;
         if (kb == null) return;
+        // DialoguePlayer owns the key during S3 and S4
+        if(storyTalk || Time.frameCount==endedFrame) return;
 
         if (talking)
         {
             if (kb.eKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame) NextLine();
             else if (kb.escapeKey.wasPressedThisFrame) EndTalk(false);
         }
-        else if (playerInside && kb.eKey.wasPressedThisFrame)
+        else if (CanTalk && kb.eKey.wasPressedThisFrame)
         {
             StartTalk();
         }
@@ -91,6 +101,23 @@ public class NpcInteract : MonoBehaviour
 
     private void StartTalk()
     {
+        // Story first: S3, then S4, played by DialoguePlayer
+        string section=StorySection();
+        if(section!=null && dialoguePlayer!=null)
+        {
+            // Set beffore play, in case it finishes at once
+            storyTalk=true;
+            talking=true;
+
+            // Talk animation on; EndTalk turns it off
+            if(npcAnimator!=null)
+                npcAnimator.SetBool("Talking", true);
+
+            dialoguePlayer.Play(section);
+            return; // skip the old lines
+        
+            
+        }        
         var gm = GameManager.Instance;
         bool alreadyHelped = gm != null && gm.hubUnlocked && gm.parasiteActive;
         if (alreadyHelped) current = new[] { repeatLine };
@@ -158,6 +185,8 @@ public class NpcInteract : MonoBehaviour
     {
         if(!storyTalk) return; // another script's talk
         storyTalk=false;
+        // This E press must not start the next talk
+        endedFrame=Time.frameCount;
         EndTalk(true);
     }
     private void PlacePrompt()

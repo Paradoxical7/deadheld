@@ -13,6 +13,9 @@ public class EnemyAI : MonoBehaviour
     private bool combatStarted = false;  // so we only fire the stub once
     public float spawnGraceTime = 3f;    // after (re)spawn, combat won't trigger for this long (lets you run after a loss)
     private float graceTimer = 0f;
+    // Seconds Simon is safe after a talk or panel closes
+    public float unfreezeGrace=1.5f;
+    private TankController tank;          // cached reference to the player tank, so we can check if it's frozen
     public float leashRange = 15f;       // how far from its post it will chase before giving up
     private Vector3 homePos;             // where it started / the area it guards
 
@@ -43,6 +46,14 @@ public class EnemyAI : MonoBehaviour
             return;
         }
 
+        // Simon is frozen (talking, reading, keypad): back off, and keep the grace full until he can move again
+        if(PlayerFrozen())
+        {
+            graceTimer=Mathf.Max(graceTimer, unfreezeGrace);
+            ReturnOrPatrol();
+            return;
+        }
+        
         // count down the post-spawn grace window
         if (graceTimer > 0f) graceTimer -= Time.deltaTime;
 
@@ -76,6 +87,13 @@ public class EnemyAI : MonoBehaviour
         }
     }
 
+    // Talks and panels freeze Simon by disabling this script
+    bool PlayerFrozen()
+    {
+        if(tank==null)
+            tank=sight.player.GetComponentInParent<TankController>();
+        return tank != null && !tank.enabled;
+    }
     void Patrol()
     {
         if (patrolPoints.Length == 0) return;   // nothing to patrol, bail safely
