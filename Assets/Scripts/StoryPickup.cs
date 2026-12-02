@@ -13,6 +13,8 @@ public class StoryPickup : MonoBehaviour
     [SerializeField] private string setsFlag="";
     //Optional: flat it needs first, e.g. met_engineer
     [SerializeField] private string needsFlag="";
+    // Optional: flag that turns this off, e.g. has_plate
+    [SerializeField] private string hiddenByFlag="";
     // Optional: text shows when used (a note, a card, a label)
     [SerializeField, TextArea] private string documentText="";
     //On for documents you can  re-read; off for items that vanish
@@ -41,6 +43,8 @@ public class StoryPickup : MonoBehaviour
     private TankController player;
     // True while this object is the one showing the prompt
     private bool promptShown;
+    // Frame any pickup's panel closed (shared by all) 
+    private static int closedFrame=-1;
 
     // Play Mode Options can skip the reload, so reset on enable
     private void OnEnable()
@@ -76,9 +80,11 @@ public class StoryPickup : MonoBehaviour
     // True when the flag this needs is set (or it needs nothing)
     private bool CanUse()
     {
-        if(string.IsNullOrEmpty(needsFlag)) return true;
         var gm=GameManager.Instance;
-        return gm!=null && gm.HasFlags(new[]{ needsFlag });
+        // A later flag turns it off, e.g. has_plate
+        if(gm!=null && !string.IsNullOrEmpty(hiddenByFlag) && gm.HasFlags(new[] { hiddenByFlag })) return false;
+        if(string.IsNullOrEmpty(needsFlag)) return true;
+        return gm!=null && gm.HasFlags(new[] { needsFlag });
     }
 
     private void Update()
@@ -101,7 +107,7 @@ public class StoryPickup : MonoBehaviour
 
         // E while allowed: use the object
         var kb=Keyboard.current;
-        if(canUse && kb!=null && kb.eKey.wasPressedThisFrame)
+        if(canUse && kb!=null && kb.eKey.wasPressedThisFrame && Time.frameCount!=closedFrame)
             Use();
     }
     
@@ -180,6 +186,8 @@ public class StoryPickup : MonoBehaviour
         if(reading) LockPlayer(false);
 
         reading=false;
+        // Stamp the frame so this E can't open another
+        closedFrame=Time.frameCount;
         if(!staysAfterUse)
         {
             // Hide the prompt too, in case it isn't a child of this

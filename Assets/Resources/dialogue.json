@@ -402,7 +402,7 @@
     "voiced": true,
     "note": "",
     "needs": [],
-    "sets": []
+    "sets": ["clock_seen"]
   },
   {
     "id": "SH_S3_005",

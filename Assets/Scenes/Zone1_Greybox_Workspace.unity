@@ -797,6 +797,7 @@ Transform:
   - {fileID: 1183463496}
   - {fileID: 414562161}
   - {fileID: 1406898454}
+  - {fileID: 188989527}
   - {fileID: 1579467019}
   - {fileID: 914067114}
   - {fileID: 120348130}
@@ -2035,6 +2036,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StoryPickup
   setsFlag: has_wrench
   needsFlag: met_engineer
+  hiddenByFlag: 
   documentText: 
   staysAfterUse: 0
   prompt: {fileID: 1560674184}
@@ -3036,6 +3038,83 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7466255906579286519, guid: 8f8558b01966c47cdbad01751907eb05, type: 3}
   m_PrefabInstance: {fileID: 187322163}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &188989526
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 188989527}
+  - component: {fileID: 188989529}
+  - component: {fileID: 188989528}
+  m_Layer: 0
+  m_Name: Door_Hint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &188989527
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 188989526}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 68.78, y: 0.9, z: 70.888}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 48569397}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &188989528
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 188989526}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89e6ea0749812a542a341dc88151a764, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StoryPickup
+  setsFlag: 
+  needsFlag: met_engineer
+  hiddenByFlag: has_plate
+  documentText: 'Deimos: Wrench and plate. Maintenance. I''m not going anywhere.'
+  staysAfterUse: 1
+  prompt: {fileID: 1560674184}
+  promptAnchor: {fileID: 414562161}
+  lineIds: []
+  section: 
+  textPanel: {fileID: 1056628535}
+  panelText: {fileID: 1078312131}
+--- !u!65 &188989529
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 188989526}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2.6, y: 2, z: 2.2}
+  m_Center: {x: 0, y: -0.095, z: 1.2}
 --- !u!1001 &191489832
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -15148,6 +15227,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StoryPickup
   setsFlag: asked_for_pillow
   needsFlag: has_recording
+  hiddenByFlag: 
   documentText: 
   staysAfterUse: 0
   prompt: {fileID: 1560674184}
@@ -21511,6 +21591,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StoryPickup
   setsFlag: has_plate
   needsFlag: has_wrench
+  hiddenByFlag: 
   documentText: 
   staysAfterUse: 0
   prompt: {fileID: 1560674184}
@@ -24232,6 +24313,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StoryPickup
   setsFlag: met_engineer
   needsFlag: knows_engineering
+  hiddenByFlag: 
   documentText: 
   staysAfterUse: 0
   prompt: {fileID: 1560674184}
@@ -27821,6 +27903,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StoryPickup
   setsFlag: delivered_wrench_plate
   needsFlag: has_plate
+  hiddenByFlag: 
   documentText: 
   staysAfterUse: 0
   prompt: {fileID: 1560674184}

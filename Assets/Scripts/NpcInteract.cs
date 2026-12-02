@@ -120,7 +120,7 @@ public class NpcInteract : MonoBehaviour
         }        
         var gm = GameManager.Instance;
         bool alreadyHelped = gm != null && gm.hubUnlocked && gm.parasiteActive;
-        if (alreadyHelped) current = new[] { repeatLine };
+        if(alreadyHelped) current=new[] { HintLine() };
         else if (string.IsNullOrEmpty(parasiteLine)) current = lines;
         else
         {
@@ -182,6 +182,22 @@ public class NpcInteract : MonoBehaviour
             && !gm.HasFlags(new[] { "has_recording"}))
             return "S8";
         return null;
+    }
+    // Next goal from the story flags, so a lost player can ask minerva where to go 
+    private string HintLine()
+    {
+        var gm=GameManager.Instance;
+        if(gm==null) return repeatLine;
+        if(!gm.HasFlags(new[] { "met_engineer" }))
+            return "Find Deimos. East, past the drive corridor.";
+        if(!gm.HasFlags(new[] { "has_plate" }))
+            return "Deimos needs a wrench and a plate. Try Maintenance.";
+        if(!gm.HasFlags(new[] { "delivered_wrench_plate" }))
+            return "Take them to Deimos's hatch.";
+        // After S8: she sends Simon back with both
+        if(!gm.HasFlags(new[] { "asked_for_pillow"}))
+            return "Bring the vial and the recording to Deimos.";
+        return repeatLine;
     }
 
     // DialoguePlayer finished a sectin: same hand-off as the old lines
