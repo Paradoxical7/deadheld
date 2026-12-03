@@ -10,6 +10,11 @@ public static class DialogueDatabase{ // static: no GameObject needed, callable 
     // Every line in the same order as dialogue.json.
     private static List<DialogueLine> all;
 
+    // Play Mode Options skips the domain reload, so the cache would keep last session's lines
+    // and edits to dialogue.json wouldn't show up. Drop it each time Play starts so it reloads.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetCache() { byId=null; all=null; }
+
     public static DialogueLine Get(string id)
     {
         if(byId==null) Load(); // load lazily the first time anyone asks
