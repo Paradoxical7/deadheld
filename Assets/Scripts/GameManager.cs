@@ -47,12 +47,16 @@ public class GameManager : MonoBehaviour
     public float sprintResumeEnergy = 15f;        // after running dry, wait for this much before sprinting again
     private bool sprintExhausted;
     private float lastSprintTime;
+    // Simon, found again after each scene reload
+    private TankController player;
 
     [Header("Parasite meter (granted by the guide NPC)")]
     public bool parasiteActive = false;
     public float parasiteMax = 900f;              // seconds of life when full (15 min)
     public float parasiteCurrent = 900f;
     public float parasiteDrainPerSecond = 1f;     // 1 = the meter counts down in real seconds
+    // Lowest the meter goes before the reveal: 70%, so GetStage(line 106) stays "G" until then
+    public float parasiteRevealFloor=630f;
     public float parasiteRestorePerKill = 120f;   // time bought back per fight won
     public string battleSceneName = "TurnBasedScene";   // the meter is paused while this scene is active
     public string mainMenuScene = "MainMenu";
@@ -72,6 +76,8 @@ public class GameManager : MonoBehaviour
         SceneManager.sceneLoaded += OnSceneLoaded;
         puzzleCode = Random.Range(0, 10000).ToString("D4");
         ResetPlayerStats();
+        // The clock runs from wake-up; the HUD hides it until Minerva tells simon (clock_seen)
+        ActivateParasite();
     }
 
     // Marks story flags as set; called when a dialogue line's "sets" fire
@@ -155,8 +161,14 @@ public class GameManager : MonoBehaviour
     {
         if (!parasiteActive || dying) return;
         if (SceneManager.GetActiveScene().name == battleSceneName) return;   // the parasite waits out battles
+        // Talks freeze Simon; the parasite waits too
+        if(player==null)
+            player=FindFirstObjectByType<TankController>();
+        if(player!=null && !player.enabled) return;
 
-        parasiteCurrent = Mathf.Max(0f, parasiteCurrent - parasiteDrainPerSecond * Time.deltaTime);
+        // Before the reveal the clock can't kill him
+        float floor=storyFlags.Contains("clock_seen") ? 0f : parasiteRevealFloor;
+        parasiteCurrent=Mathf.Max(floor, parasiteCurrent-parasiteDrainPerSecond*Time.deltaTime);
         if (parasiteCurrent <= 0f) StartCoroutine(ParasiteDeath());
     }
 
@@ -243,6 +255,8 @@ public class GameManager : MonoBehaviour
             Rigidbody rb = p.GetComponent<Rigidbody>();
             if (rb != null) { rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero; }
             if (cc != null) cc.enabled = true;
+            // He may be between camera zones
+            CameraZone.ShowNearest(returnPosition);
         }
         hasReturnPoint = false;
     }
@@ -300,7 +314,8 @@ public class GameManager : MonoBehaviour
     // the Antidote item: buys back parasite time. Returns false (with a message) if it can't be used now.
     public bool TryAddParasiteTime(float seconds, out string message)
     {
-        if (!parasiteActive || dying)
+        // No antidote before simon knows about the clock
+        if(!parasiteActive || dying || !storyFlags.Contains("clock_seen"))
         {
             message = "You aren't infected yet. Save it for later.";
             return false;
