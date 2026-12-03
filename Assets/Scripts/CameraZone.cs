@@ -13,8 +13,22 @@ public class CameraZone : MonoBehaviour
     [Tooltip("Turn this zone's camera and AudioListener off at startup. Use on CameraRig pieces; leave off for the scene's starting camera.")]
     [SerializeField] private bool startDisabled;
 
+    // IntroSequence sets this when the Cinemachine follow cam owns the view, so walking through zones no longer cuts to fixed cameras.
+    public static bool Suspended;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetRegistry() => registered.Clear();
+    private static void ResetRegistry() { registered.Clear(); Suspended = false; }
+
+    // Turns every fixed zone camera off and stops zones switching. Only 'keep' (the Main Camera) stays on.
+    public static void SuspendAll(Camera keep)
+    {
+        Suspended = true;
+        registered.RemoveWhere(c => c == null);
+        foreach(var c in registered) if(c != keep) SetActive(c, false);
+        // stray rig cameras nothing registered, same rule as Show
+        foreach(var c in Camera.allCameras) if(c != keep && c.depth >= 0f) SetActive(c, false);
+        if(keep != null) SetActive(keep, true);
+    }
 
     private void Awake()
     {
@@ -28,7 +42,7 @@ public class CameraZone : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if(other.CompareTag("Player")) Show(zoneCamera);
+        if(!Suspended && other.CompareTag("Player")) Show(zoneCamera);
     }
 
     private static void Register(Camera cam)
