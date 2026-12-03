@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 5814590821686507483}
   m_Layer: 0
   m_Name: Cryo_People
-  m_TagString: Player
+  m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -110,7 +110,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5866666021909216657, guid: 533a5489611001343a7f9ade5c4924cf, type: 3}
       propertyPath: m_Controller
-      value:
+      value: 
       objectReference: {fileID: 9100000, guid: 04b3eaa01d981884d84e4c25e3a1decb, type: 2}
     - target: {fileID: 5866666021909216657, guid: 533a5489611001343a7f9ade5c4924cf, type: 3}
       propertyPath: m_ApplyRootMotion
