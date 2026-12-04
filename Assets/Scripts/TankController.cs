@@ -21,6 +21,9 @@ public class TankController : MonoBehaviour{
     // * true while the player is crouched; toggled by the C key
     private bool isCrouching;
 
+    public bool IsSprinting => runHeld;
+    public bool IsCrouching => isCrouching;
+
     // the capsule and its standing size, saved in Awake
     private CapsuleCollider capsule;
     private float standHeight;
