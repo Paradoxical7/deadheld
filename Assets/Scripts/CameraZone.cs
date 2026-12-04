@@ -36,6 +36,23 @@ public class CameraZone : MonoBehaviour
         if(cam != null) registered.Add(cam);
     }
 
+    // After a battle simon can land between zones, where no trigger fires show the closest zon'es camera instead
+    public static void ShowNearest(Vector3 point)
+    {
+        // Make the freshly loaded colliders current
+        Physics.SyncTransforms();
+        CameraZone best=null;
+        float bestDistance=float.MaxValue;
+        foreach(var zone in FindObjectsByType<CameraZone>())
+        {
+            // Squared is fine for comparing; 0 means inside
+            float d=zone.GetComponent<Collider>().bounds.SqrDistance(point);
+            if(zone.zoneCamera==null || d >= bestDistance) continue;
+            best=zone;
+            bestDistance=d;
+        }
+        if(best != null) Show(best.zoneCamera);
+    }
     private static void Show(Camera cam)
     {
         registered.RemoveWhere(c => c == null);
