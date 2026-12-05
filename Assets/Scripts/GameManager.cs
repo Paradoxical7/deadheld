@@ -25,6 +25,10 @@ public class GameManager : MonoBehaviour
     [Header("Zone 1 progress")]
     public bool hubUnlocked = false;              // set by the guide NPC; opens the Main Hub doors
     public bool hasZoneMap = false;               // player can view the Zone 1 map (M)
+    public bool labDoorUnlocked = false;          // Simon's crew ID was accepted at a Lab door keypad
+    public bool labEnemyDefeated = false;         // the Lab enemy was beaten: the security lockdown lifts
+    public const string LabDoorCode = "29147";    // Simon Hale's crew ID, on the Security roster
+    public const string LabEnemyId = "Lab_Enemy"; // EnemyID.id of the enemy guarding the Lab
 
     private HashSet<string> storyFlags=new HashSet<string>();   // names for dialogue.json "needs"/"sets"
 
@@ -52,11 +56,11 @@ public class GameManager : MonoBehaviour
 
     [Header("Parasite meter (granted by the guide NPC)")]
     public bool parasiteActive = false;
-    public float parasiteMax = 900f;              // seconds of life when full (15 min)
-    public float parasiteCurrent = 900f;
+    public float parasiteMax = 1800f;             // seconds of life when full (30 min)
+    public float parasiteCurrent = 1800f;
     public float parasiteDrainPerSecond = 1f;     // 1 = the meter counts down in real seconds
-    // Lowest the meter goes before the reveal: 70%, so GetStage(line 106) stays "G" until then
-    public float parasiteRevealFloor=630f;
+    // Lowest the meter goes before the reveal: 70% of parasiteMax, so GetStage stays "G" until then
+    public float parasiteRevealFloor=1260f;
     public float parasiteRestorePerKill = 120f;   // time bought back per fight won
     public string battleSceneName = "TurnBasedScene";   // the meter is paused while this scene is active
     public string mainMenuScene = "MainMenu";
@@ -284,6 +288,13 @@ public class GameManager : MonoBehaviour
 
         if (!string.IsNullOrEmpty(id))
             defeatedEnemies.Add(id);
+
+        // Only the Lab enemy lifts the lockdown on the sealed room doors.
+        if (id == LabEnemyId && !labEnemyDefeated)
+        {
+            labEnemyDefeated = true;
+            Debug.Log("GameManager: Lab enemy defeated - security lockdown lifted");
+        }
     }
 
     public bool IsEnemyDefeated(string id)
@@ -302,6 +313,15 @@ public class GameManager : MonoBehaviour
         hubUnlocked = true;
         hasZoneMap = true;
         Debug.Log("GameManager: Main Hub unlocked, Zone 1 map given");
+    }
+
+    // The Lab door keypads: Simon's crew ID opens every Lab door.
+    public bool TryUnlockLabDoor(string entered)
+    {
+        if (entered != LabDoorCode) return false;
+        labDoorUnlocked = true;
+        Debug.Log("GameManager: crew ID accepted - Lab door unlocked");
+        return true;
     }
 
     public bool TryUnlockDoor(string entered)

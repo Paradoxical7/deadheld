@@ -28,6 +28,10 @@ public class StoryPickup : MonoBehaviour
     [SerializeField] private string[] lineIds;
     // Optional: a whole scene from dialogue.json, e.g. S5
     [SerializeField] private string section="";
+    // Optional: a page shown only the first time this is used (e.g. a memory beat), after the document
+    [SerializeField, TextArea] private string firstTimeText="";
+    // Story flag that remembers the first time is over (needed for firstTimeText)
+    [SerializeField] private string firstTimeFlag="";
     // The on-screen panel and its text(reuse the dialogue panel)
     [SerializeField] private GameObject textPanel;
     [SerializeField] private TMP_Text panelText;
@@ -123,6 +127,13 @@ public class StoryPickup : MonoBehaviour
         page=0;
         if(!string.IsNullOrEmpty(documentText))
             pages.Add(documentText);
+        // A one-off page, only until its flag is set
+        if(gm!=null && !string.IsNullOrEmpty(firstTimeText) && !string.IsNullOrEmpty(firstTimeFlag)
+            && !gm.HasFlags(new[] { firstTimeFlag }))
+        {
+            pages.Add(firstTimeText);
+            gm.SetFlags(new[] { firstTimeFlag });
+        }
         // G, Y, or R right now ("G" if theres no GameManager)
         string stage=gm!=null ? gm.GetStage() : "G";
         // A whole scene first, if one is typed

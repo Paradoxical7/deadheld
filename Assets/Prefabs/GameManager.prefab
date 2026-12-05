@@ -55,3 +55,6 @@ MonoBehaviour:
   returnScene: 
   returnPosition: {x: 0, y: 0, z: 0}
   hasReturnPoint: 0
+  parasiteMax: 1800
+  parasiteCurrent: 1800
+  parasiteRevealFloor: 1260

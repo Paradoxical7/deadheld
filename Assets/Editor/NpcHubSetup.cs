@@ -15,10 +15,6 @@ public static class NpcHubSetup
     private const string BodyMatPath = "Assets/Materials/NPC_Guide.mat";
     private const string VisorMatPath = "Assets/Materials/NPC_Guide_Visor.mat";
 
-    // Must match the area Zone1_Map.png was drawn over (and ZoneMapUI's defaults).
-    private static readonly Vector2 WorldMin = new Vector2(-17f, -21.5f);
-    private static readonly Vector2 WorldMax = new Vector2(63f, 78f);
-
     // Main Hub doorways are 2.24 m wide x 3 m tall, centred in 0.3 m walls.
     private static readonly (string name, Vector3 pos, float yaw)[] HubDoors =
     {
@@ -32,18 +28,6 @@ public static class NpcHubSetup
     // West long hallway (HallwayStraightLong); NpcPatrol walks him up and down it.
     private static readonly Vector3 NpcPosition = new Vector3(-14.09f, 0f, 41.99f);
     private static readonly Vector3 NpcFaces = new Vector3(-14.09f, 0f, 50f);
-
-    private static readonly (string text, Vector2 world)[] MapLabels =
-    {
-        ("CRYO\n(START)", new Vector2(0.2f, 0f)),
-        ("MAIN HUB", new Vector2(26f, 21.5f)),
-        ("STORAGE", new Vector2(48f, -3f)),
-        ("MAINTENANCE", new Vector2(26f, -3f)),
-        ("MAINTENANCE", new Vector2(46f, 53f)),
-        ("LAB", new Vector2(-0.5f, 56f)),
-        ("OBSERVATION", new Vector2(22f, 73f)),
-        ("???", new Vector2(48f, 21.5f)),
-    };
 
     [MenuItem("Tools/Deadheld/Build NPC + Hub Lock")]
     public static void Build()
@@ -66,6 +50,8 @@ public static class NpcHubSetup
         BuildDoors(root.transform);
         var ui = BuildUI(root.transform, out var prompt, out var panel, out var text);
         BuildNpc(root.transform, prompt, panel, text, ui);
+        // Map image, covered area, room labels and markers all come from the scene's current layout.
+        ZoneMapBuilder.Rebuild();
 
         EditorSceneManager.MarkSceneDirty(scene);
         Selection.activeGameObject = root;
@@ -254,15 +240,7 @@ public static class NpcHubSetup
         map.preserveAspect = true;
         float aspect = sprite != null ? sprite.rect.width / sprite.rect.height : 0.8f;
         map.rectTransform.sizeDelta = new Vector2(900f * aspect, 900f);
-        Vector2 mapSize = map.rectTransform.sizeDelta;
-
-        foreach (var l in MapLabels)
-        {
-            var label = Text("Label_" + l.text.Split('\n')[0], map.transform, l.text, 20f, TextAlignmentOptions.Center, Color.white);
-            label.fontStyle = FontStyles.Bold;
-            label.rectTransform.sizeDelta = new Vector2(200f, 60f);
-            label.rectTransform.anchoredPosition = MapPoint(l.world, mapSize);
-        }
+        // Room labels, markers and the covered area are added by ZoneMapBuilder.Rebuild at the end of Build.
 
         var marker = Panel("PlayerMarker", map.transform, new Color(1f, 0.3f, 0.3f));
         marker.rectTransform.sizeDelta = new Vector2(18f, 18f);
@@ -274,18 +252,8 @@ public static class NpcHubSetup
         so.FindProperty("mapImage").objectReferenceValue = map.rectTransform;
         so.FindProperty("playerMarker").objectReferenceValue = marker.rectTransform;
         so.FindProperty("toast").objectReferenceValue = toast;
-        so.FindProperty("worldMin").vector2Value = WorldMin;
-        so.FindProperty("worldMax").vector2Value = WorldMax;
         so.ApplyModifiedPropertiesWithoutUndo();
         return ui;
-    }
-
-    private static Vector2 MapPoint(Vector2 world, Vector2 mapSize)
-    {
-        Vector2 uv = new Vector2(
-            Mathf.InverseLerp(WorldMin.x, WorldMax.x, world.x),
-            Mathf.InverseLerp(WorldMin.y, WorldMax.y, world.y));
-        return (uv - new Vector2(0.5f, 0.5f)) * mapSize;
     }
 
     private static TextMeshProUGUI Text(string name, Transform parent, string text, float size, TextAlignmentOptions align, Color color)
