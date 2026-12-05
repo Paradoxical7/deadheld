@@ -9,11 +9,20 @@ using TMPro;
 public class DialoguePlayer : MonoBehaviour
 {
     [SerializeField] private TMP_Text dialogueText; // drag the on screen text object here in the Inspector
+
     // The dialogue box, shown while a talk plays
     [SerializeField] private GameObject panel;
+
+    // Which section of dialogue.json to play, for example S1.
+    [SerializeField] private string section="S1";
+
+    // Tick to play section on Start. Off by default: NpcInteract and IntroSequence start their talks with Play,
+    // and a default of true made NPC_Guide (which never saved this field) auto-play S1 in its panel.
+    [SerializeField] private bool playOnStart=false;
+
     // That sections's lines in order
     private List<DialogueLine> lines;
-        
+
     // Which entry of lines is showing
     private int index;
 
@@ -26,12 +35,19 @@ public class DialoguePlayer : MonoBehaviour
     // Simon's controller, disabled while talking
     private TankController player;
 
-    // Raised when the last line closes. NpcInteract
-    //listens to chain S3 into S4 and unlock the hub.
+    // Raised when the last line closes (not when Stop is called). NpcInteract
+    //listens to chain S3 into S4 and unlock the hub; IntroSequence waits on it too.
     public event System.Action Finished;
+
+    void Start()
+    {
+        if(playOnStart) Play(section);
+    }
+
     // Start a conversation with one seciton, e.g. "S3"
     public void Play(string section)
     {
+        this.section=section;
         // Fetch the whole section once
         lines=DialogueDatabase.GetSection(section);
         playing=true;
@@ -40,11 +56,24 @@ public class DialoguePlayer : MonoBehaviour
         player=FindFirstObjectByType<TankController>();
         LockPlayer(true);
         if(panel!=null) panel.SetActive(true); // show box
+        dialogueText.gameObject.SetActive(true);
         ShowFrom(0);
+    }
+
+    // Ends the conversation early and hides the text, without firing Finished.
+    public void Stop()
+    {
+        if(lines!=null) index=lines.Count;
+        playing=false; // keys stop advancing
+        LockPlayer(false); // never leave Simon stuck
+        dialogueText.gameObject.SetActive(false);
     }
 
     void Update()
     {
+        // Nothing playing (not started yet, or already finished): nothing to advance.
+        if(lines==null || index>=lines.Count) return;
+
         // No keyboard connected: nothing to read.
         var kb=Keyboard.current;
         if(kb==null) return;
@@ -69,9 +98,9 @@ public class DialoguePlayer : MonoBehaviour
 
         //play only if both answers are yes
         return flagsOk && stageOk;
-        
+
     }
-    
+
     // Shows the first playable line at or after start, or ends
     void ShowFrom(int start)
     {
@@ -87,12 +116,12 @@ public class DialoguePlayer : MonoBehaviour
             return;
         }
 
-        // Nothing playable left: the conversation is over. 
+        // Nothing playable left: the conversation is over.
         if(panel!=null) panel.SetActive(false); // hide box
         index=lines.Count;
         playing=false; // keys stop advancing
         LockPlayer(false); // Simon can walk again
-        // Tell listeners (e.g. NpcInteract) it's over
+        // Tell listeners (e.g. NpcInteract, IntroSequence) it's over
         Finished?.Invoke();
     }
 
