@@ -16,8 +16,9 @@ public class DialoguePlayer : MonoBehaviour
     // Which section of dialogue.json to play, for example S1.
     [SerializeField] private string section="S1";
 
-    // Untick when another script starts the dialogue itself with Play (the intro does this).
-    [SerializeField] private bool playOnStart=true;
+    // Tick to play section on Start. Off by default: NpcInteract and IntroSequence start their talks with Play,
+    // and a default of true made NPC_Guide (which never saved this field) auto-play S1 in its panel.
+    [SerializeField] private bool playOnStart=false;
 
     // That sections's lines in order
     private List<DialogueLine> lines;

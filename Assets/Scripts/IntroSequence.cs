@@ -131,11 +131,10 @@ public class IntroSequence : MonoBehaviour
             dialogue.Play(section);
             while (!dialogueDone && !skipAll) yield return null;
             dialogue.Finished -= OnDialogueFinished;
-            if (!dialogueDone)
-            {
-                dialogue.Stop();   // Escape mid-conversation
-                FreezePlayer();    // Stop releases the player; stay frozen until SwitchToFollowCam
-            }
+            // Finished or skipped with Escape: Stop hides the subtitle so the last line never stays up during play
+            // (and ends the talk early on Escape). Stop releases the player; stay frozen until SwitchToFollowCam.
+            dialogue.Stop();
+            FreezePlayer();
         }
 
         // 4. Fade to black, hard cut to the follow cam behind it, fade back in.
