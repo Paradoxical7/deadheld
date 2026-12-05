@@ -9,15 +9,15 @@ using TMPro;
 public class DialoguePlayer : MonoBehaviour
 {
     [SerializeField] private TMP_Text dialogueText; // drag the on screen text object here in the Inspector
-        
+
+    // The dialogue box, shown while a talk plays
+    [SerializeField] private GameObject panel;
+
     // Which section of dialogue.json to play, for example S1.
     [SerializeField] private string section="S1";
 
     // Untick when another script starts the dialogue itself with Play (the intro does this).
     [SerializeField] private bool playOnStart=true;
-
-    // Fired once when the last playable line has been advanced past (not when Stop is called).
-    public event System.Action OnFinished;
 
     // That sections's lines in order
     private List<DialogueLine> lines;
@@ -25,26 +25,46 @@ public class DialoguePlayer : MonoBehaviour
     // Which entry of lines is showing
     private int index;
 
+    // True while a conversation is on screen.
+    private bool playing;
+
+    //Frame play ran on, so that E press is ignored.
+    private int openedFrame;
+
+    // Simon's controller, disabled while talking
+    private TankController player;
+
+    // Raised when the last line closes (not when Stop is called). NpcInteract
+    //listens to chain S3 into S4 and unlock the hub; IntroSequence waits on it too.
+    public event System.Action Finished;
+
     void Start()
     {
         if(playOnStart) Play(section);
     }
 
-    // Starts a section from its first playable line.
-    public void Play(string sectionToPlay)
+    // Start a conversation with one seciton, e.g. "S3"
+    public void Play(string section)
     {
-        section=sectionToPlay;
-        // Fetch the whole section once.
+        this.section=section;
+        // Fetch the whole section once
         lines=DialogueDatabase.GetSection(section);
-
+        playing=true;
+        openedFrame=Time.frameCount;
+        // Find Simon and freeze him while he talks
+        player=FindFirstObjectByType<TankController>();
+        LockPlayer(true);
+        if(panel!=null) panel.SetActive(true); // show box
         dialogueText.gameObject.SetActive(true);
         ShowFrom(0);
     }
 
-    // Ends the conversation early and hides the text, without firing OnFinished.
+    // Ends the conversation early and hides the text, without firing Finished.
     public void Stop()
     {
         if(lines!=null) index=lines.Count;
+        playing=false; // keys stop advancing
+        LockPlayer(false); // never leave Simon stuck
         dialogueText.gameObject.SetActive(false);
     }
 
@@ -56,7 +76,9 @@ public class DialoguePlayer : MonoBehaviour
         // No keyboard connected: nothing to read.
         var kb=Keyboard.current;
         if(kb==null) return;
-
+        // Only read keys mid-talk, and not on the frame
+        // the E press that opened the talk went down
+        if(!playing|| Time.frameCount==openedFrame) return;
         // Only react on the frame the key goes down.
         if(kb.eKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)
         {
@@ -75,9 +97,9 @@ public class DialoguePlayer : MonoBehaviour
 
         //play only if both answers are yes
         return flagsOk && stageOk;
-        
+
     }
-    
+
     // Shows the first playable line at or after start, or ends
     void ShowFrom(int start)
     {
@@ -89,24 +111,31 @@ public class DialoguePlayer : MonoBehaviour
             index=i;
             var line=lines[i];
             dialogueText.text=line.speaker+": "+line.text;
-            // Test aid: tint the text by the line's stage
-            dialogueText.color=StageColor(line.stage);
             GameManager.Instance.SetFlags(line.sets);
             return;
         }
 
-        // Nothing playable left: the conversation is over. 
-        dialogueText.gameObject.SetActive(false);
+        // Nothing playable left: the conversation is over.
+        if(panel!=null) panel.SetActive(false); // hide box
         index=lines.Count;
-        OnFinished?.Invoke();
+        playing=false; // keys stop advancing
+        LockPlayer(false); // Simon can walk again
+        // Tell listeners (e.g. NpcInteract, IntroSequence) it's over
+        Finished?.Invoke();
     }
 
-    // Test aid: a color for each stage so we can see which variant played
-    Color StageColor(string stage)
+    // Freeze or release Simon, like StoryPickup does
+    private void LockPlayer(bool locked)
     {
-        if(stage=="G") return Color.green;
-        if(stage=="Y") return Color.yellow;
-        if(stage=="R") return Color.red;
-        return Color.white;
+        if(player==null) return;
+        player.enabled=!locked;
+        if(!locked) return;
+
+        // Stop him now, or he would keep sliding
+        var rb=player.GetComponent<Rigidbody>();
+        if(rb!=null) rb.linearVelocity=Vector3.zero;
+        var anim=player.GetComponentInChildren<Animator>();
+        if(anim!=null) anim.SetFloat("Speed", 0f);
     }
+
 }

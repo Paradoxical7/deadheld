@@ -46,8 +46,10 @@ public class ExplorationHUD : MonoBehaviour
     // Vertical meter that empties downwards; amber at half, red and pulsing when nearly empty.
     private void ShowParasite(GameManager gm)
     {
-        parasiteMeter.SetActive(gm.parasiteActive);
-        if (!gm.parasiteActive) return;
+        // Hidden util Minerva names the clock(S3)
+        bool seen=gm.parasiteActive && gm.HasFlags(new[]{ "clock_seen" });
+        parasiteMeter.SetActive(seen);
+        if(!seen) return;
 
         float t = gm.parasiteMax > 0f ? Mathf.Clamp01(gm.parasiteCurrent / gm.parasiteMax) : 0f;
         parasiteFill.gameObject.SetActive(t * parasiteSize.y > 11f);   // below the 10 px of padding the fill would turn inside out

@@ -100,7 +100,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "read_bay_tag"
+    ],
     "sets": []
   },
   {
@@ -426,7 +428,7 @@
     "voiced": true,
     "note": "",
     "needs": [],
-    "sets": []
+    "sets": ["clock_seen"]
   },
   {
     "id": "SH_S3_005",
@@ -1345,7 +1347,9 @@
       "has_plate",
       "has_wrench"
     ],
-    "sets": []
+    "sets": [
+      "delivered_wrench_plate"
+    ]
   },
   {
     "id": "JU_S7_002_Y",
@@ -1361,7 +1365,9 @@
       "has_plate",
       "has_wrench"
     ],
-    "sets": []
+    "sets": [
+      "delivered_wrench_plate"
+    ]
   },
   {
     "id": "JU_S7_003_R",
@@ -1828,7 +1834,9 @@
     "needs": [
       "met_engineer"
     ],
-    "sets": []
+    "sets": [
+      "heard_minerva_story_1"
+    ]
   },
   {
     "id": "SA_S8b_007_Y",
@@ -1843,7 +1851,9 @@
     "needs": [
       "met_engineer"
     ],
-    "sets": []
+    "sets": [
+      "heard_minerva_story_1"
+    ]
   },
   {
     "id": "SA_S8b_008_R",
@@ -1875,7 +1885,9 @@
     "needs": [
       "met_engineer"
     ],
-    "sets": []
+    "sets": [
+      "told_minerva_about_nora"
+    ]
   },
   {
     "id": "SA_S8b_009",
@@ -1921,7 +1933,10 @@
       "has_recording",
       "has_vial"
     ],
-    "sets": []
+    "sets": [
+      "delivered_recording",
+      "delivered_vial"
+    ]
   },
   {
     "id": "JU_S9_002_Y",
@@ -1953,7 +1968,10 @@
       "has_recording",
       "has_vial"
     ],
-    "sets": []
+    "sets": [
+      "delivered_recording",
+      "delivered_vial"
+    ]
   },
   {
     "id": "JU_S9_004_R",
@@ -2004,7 +2022,9 @@
       "has_recording",
       "has_vial"
     ],
-    "sets": []
+    "sets": [
+      "knows_julio_family"
+    ]
   },
   {
     "id": "JU_S9_005",
@@ -2130,7 +2150,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "has_recording"
+    ],
     "sets": []
   },
   {
@@ -2143,7 +2165,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "has_recording"
+    ],
     "sets": []
   },
   {
@@ -2156,8 +2180,12 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
-    "sets": []
+    "needs": [
+      "has_recording"
+    ],
+    "sets": [
+      "heard_minerva_story_2"
+    ]
   },
   {
     "id": "SA_S10_004_Y",
@@ -2169,8 +2197,12 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
-    "sets": []
+    "needs": [
+      "has_recording"
+    ],
+    "sets": [
+      "heard_minerva_story_2"
+    ]
   },
   {
     "id": "SA_S10_005_R",
@@ -2182,7 +2214,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "has_recording"
+    ],
     "sets": [
       "heard_minerva_story_2"
     ]
@@ -2382,7 +2416,9 @@
     "needs": [
       "has_pillow"
     ],
-    "sets": []
+    "sets": [
+      "delivered_pillow"
+    ]
   },
   {
     "id": "JU_S13_002_Y",
@@ -2397,7 +2433,9 @@
     "needs": [
       "has_pillow"
     ],
-    "sets": []
+    "sets": [
+      "delivered_pillow"
+    ]
   },
   {
     "id": "JU_S13_003_R",
@@ -2716,7 +2754,9 @@
     "needs": [
       "knows_julio_family"
     ],
-    "sets": []
+    "sets": [
+      "wiped_marisols_glass"
+    ]
   },
   {
     "id": "SH_S13b_013",
@@ -2743,7 +2783,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2756,7 +2798,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2769,7 +2813,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2782,7 +2828,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2795,7 +2843,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2808,7 +2858,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2821,7 +2873,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2834,7 +2888,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2847,7 +2903,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2860,7 +2918,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2873,7 +2933,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2886,7 +2948,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2899,7 +2963,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2912,7 +2978,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2925,7 +2993,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2938,7 +3008,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2951,7 +3023,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2964,7 +3038,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": [
       "has_headphones",
       "heard_minerva_story_3"
@@ -2980,7 +3056,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -2993,7 +3071,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -3006,7 +3086,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "delivered_recording"
+    ],
     "sets": []
   },
   {
@@ -3128,7 +3210,8 @@
     "voiced": true,
     "note": "",
     "needs": [
-      "asked_for_core"
+      "asked_for_core",
+      "has_headphones"
     ],
     "sets": []
   },
@@ -3238,7 +3321,9 @@
     "needs": [
       "asked_for_core"
     ],
-    "sets": []
+    "sets": [
+      "knows_they_are_people"
+    ]
   },
   {
     "id": "SH_S15_009",
@@ -3480,7 +3565,8 @@
     "voiced": true,
     "note": "",
     "needs": [
-      "has_core"
+      "has_core",
+      "wiped_marisols_glass"
     ],
     "sets": []
   },
@@ -3512,7 +3598,9 @@
     "needs": [
       "has_core"
     ],
-    "sets": []
+    "sets": [
+      "asked_what_for"
+    ]
   },
   {
     "id": "JU_S16_006_Y",
@@ -3527,7 +3615,9 @@
     "needs": [
       "has_core"
     ],
-    "sets": []
+    "sets": [
+      "asked_what_for"
+    ]
   },
   {
     "id": "JU_S16_007_R",
@@ -3617,7 +3707,8 @@
     "voiced": true,
     "note": "",
     "needs": [
-      "has_core"
+      "has_core",
+      "knows_they_are_people"
     ],
     "sets": []
   },
@@ -3632,7 +3723,8 @@
     "voiced": true,
     "note": "",
     "needs": [
-      "has_core"
+      "has_core",
+      "knows_they_are_people"
     ],
     "sets": []
   },
@@ -3832,7 +3924,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "fixed_minerva_lamp"
+    ],
     "sets": []
   },
   {
@@ -3884,7 +3978,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "has_headphones"
+    ],
     "sets": []
   },
   {
@@ -3897,7 +3993,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "has_headphones"
+    ],
     "sets": []
   },
   {
@@ -3910,7 +4008,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "has_headphones"
+    ],
     "sets": []
   },
   {
@@ -3923,7 +4023,9 @@
     "kind": "spoken",
     "voiced": true,
     "note": "",
-    "needs": [],
+    "needs": [
+      "has_headphones"
+    ],
     "sets": []
   },
   {
@@ -4834,7 +4936,9 @@
     "voiced": true,
     "note": "",
     "needs": [],
-    "sets": []
+    "sets": [
+      "returned_headphones"
+    ]
   },
   {
     "id": "JU_S19_001_G",
@@ -5110,7 +5214,9 @@
     "voiced": true,
     "note": "",
     "needs": [],
-    "sets": []
+    "sets": [
+      "read_plaque_late"
+    ]
   },
   {
     "id": "SH_E3_003_R",
@@ -6080,9 +6186,7 @@
     "voiced": true,
     "note": "",
     "needs": [],
-    "sets": [
-      "has_core"
-    ]
+    "sets": []
   },
   {
     "id": "SH_E13_001",

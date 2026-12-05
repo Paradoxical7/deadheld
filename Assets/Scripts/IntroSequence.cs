@@ -127,11 +127,15 @@ public class IntroSequence : MonoBehaviour
             if (DialogueDatabase.GetSection(section).Count == 0)
                 Debug.LogWarning("IntroSequence: dialogue.json has no lines in section '" + section + "'.");
             dialogueDone = false;
-            dialogue.OnFinished += OnDialogueFinished;
+            dialogue.Finished += OnDialogueFinished;
             dialogue.Play(section);
             while (!dialogueDone && !skipAll) yield return null;
-            dialogue.OnFinished -= OnDialogueFinished;
-            if (!dialogueDone) dialogue.Stop();   // Escape mid-conversation
+            dialogue.Finished -= OnDialogueFinished;
+            if (!dialogueDone)
+            {
+                dialogue.Stop();   // Escape mid-conversation
+                FreezePlayer();    // Stop releases the player; stay frozen until SwitchToFollowCam
+            }
         }
 
         // 4. Fade to black, hard cut to the follow cam behind it, fade back in.
@@ -141,7 +145,13 @@ public class IntroSequence : MonoBehaviour
         yield return FadeTo(0f, fadeTime);
     }
 
-    private void OnDialogueFinished() => dialogueDone = true;
+    // DialoguePlayer releases the player just before raising Finished; re-freeze straight away so the
+    // player stays still through the fade until SwitchToFollowCam hands control back.
+    private void OnDialogueFinished()
+    {
+        dialogueDone = true;
+        FreezePlayer();
+    }
 
     // The Main Camera becomes the only rendering camera: the brain points it at the highest-priority CinemachineCamera.
     private void TakeOverView()
