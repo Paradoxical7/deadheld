@@ -8,6 +8,8 @@ using TMPro;
 // Clickable 0-9 / CLR / ENT buttons (children named Key_0..Key_9, Key_Clear, Key_Enter),
 // plus the number row / numpad, Backspace, Enter and Escape (back out).
 // Simon's crew ID (GameManager.LabDoorCode) unlocks the door; anything else is denied and cleared.
+// OpenFor reuses the same keypad for another code (e.g. Elias's ID): it reports right or wrong to a callback
+// after the keypad closes, instead of opening a door.
 public class LabKeypad : MonoBehaviour
 {
     [SerializeField] private GameObject panel;
@@ -26,11 +28,19 @@ public class LabKeypad : MonoBehaviour
     private SlidingDoors door;
     private CursorLockMode prevLock;
     private bool prevVisible;
+    // OpenFor mode: the code to match and who to tell (null = the Lab door mode)
+    private string customCode;
+    private System.Action<bool> onResult;
+    private bool? result;
+    private TMP_Text title;
+    private string defaultTitle;
 
     public bool IsOpen => open;
 
     private void Awake()
     {
+        foreach (var t in panel.GetComponentsInChildren<TMP_Text>(true))
+            if (t.name == "Title") { title = t; defaultTitle = t.text; break; }
         // Wire the buttons by name, so the editor tool doesn't need saved listeners.
         foreach (var b in panel.GetComponentsInChildren<Button>(true))
         {
@@ -65,6 +75,26 @@ public class LabKeypad : MonoBehaviour
     public void Open(TankController p, SlidingDoors d)
     {
         if (open) return;
+        customCode = null;
+        onResult = null;
+        if (title != null) title.text = defaultTitle;
+        OpenPanel(p, d);
+    }
+
+    // Same keypad, another code: onResult(true/false) runs once the keypad has closed
+    // (Escape just closes it without a result).
+    public void OpenFor(TankController p, string code, string heading, System.Action<bool> resultCallback)
+    {
+        if (open) return;
+        customCode = code;
+        onResult = resultCallback;
+        if (title != null) title.text = string.IsNullOrEmpty(heading) ? defaultTitle : heading;
+        OpenPanel(p, null);
+    }
+
+    private void OpenPanel(TankController p, SlidingDoors d)
+    {
+        result = null;
         player = p;
         door = d;
         open = true;
@@ -94,6 +124,12 @@ public class LabKeypad : MonoBehaviour
         if (Keyboard.current != null) Keyboard.current.onTextInput -= OnTextInput;
         RestoreCursor();
         LockPlayer(false);
+
+        var callback = onResult;
+        var outcome = result;
+        onResult = null;
+        result = null;
+        if (callback != null && outcome.HasValue) callback(outcome.Value);
     }
 
     private void Update()
@@ -150,6 +186,24 @@ public class LabKeypad : MonoBehaviour
         if (gm == null)
         {
             Debug.LogWarning("LabKeypad: no GameManager in the scene");
+            return;
+        }
+
+        if (customCode != null)
+        {
+            if (entered == customCode)
+            {
+                granted = true;
+                result = true;
+                message.color = grantedColor;
+                message.text = "ID CONFIRMED";
+                Invoke(nameof(Close), closeDelay);
+            }
+            else
+            {
+                result = false;
+                Close();
+            }
             return;
         }
 
