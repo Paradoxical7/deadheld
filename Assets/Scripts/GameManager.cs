@@ -29,6 +29,9 @@ public class GameManager : MonoBehaviour
     public bool labEnemyDefeated = false;         // the Lab enemy was beaten: the security lockdown lifts
     public const string LabDoorCode = "29147";    // Simon Hale's crew ID, on the Security roster
     public const string LabEnemyId = "Lab_Enemy"; // EnemyID.id of the enemy guarding the Lab
+    public int minervaSaves = 0;                  // battles lost that Minerva pulled Simon back from
+    public const int MaxMinervaSaves = 4;         // the next loss after this many is a real game over
+    private bool rescuePending;                   // a lost battle is reloading Zone 1 for a Minerva rescue
 
     private HashSet<string> storyFlags=new HashSet<string>();   // names for dialogue.json "needs"/"sets"
 
@@ -124,6 +127,35 @@ public class GameManager : MonoBehaviour
         currentHP = maxHP;
         currentEnergy = maxEnergy;
         sprintExhausted = false;
+        minervaSaves = 0;
+    }
+
+    // Called by BattleOutcome when Simon loses a fight. Minerva rescues him the first MaxMinervaSaves times
+    // (fade out, back to Zone 1 beside her); after that it's a real game over. Returns true when it took over.
+    public bool HandleBattleLoss()
+    {
+        if (dying) return true;
+        if (minervaSaves >= MaxMinervaSaves)
+        {
+            Debug.Log("GameManager: battle lost with no rescues left - game over");
+            StartCoroutine(GameOver("no one came for you this time"));
+            return true;
+        }
+        minervaSaves++;
+        Debug.Log("GameManager: battle lost - Minerva rescue " + minervaSaves + "/" + MaxMinervaSaves);
+        string back = !string.IsNullOrEmpty(returnScene) ? returnScene : "Room_01";
+        Rescue().FadeOutThenLoad(() =>
+        {
+            rescuePending = true;
+            SceneManager.LoadScene(back);
+        });
+        return true;
+    }
+
+    private MinervaRescue Rescue()
+    {
+        var r = GetComponent<MinervaRescue>();
+        return r != null ? r : gameObject.AddComponent<MinervaRescue>();
     }
 
     // called by the battle scene when a fight ends
@@ -186,10 +218,15 @@ public class GameManager : MonoBehaviour
 
     private System.Collections.IEnumerator ParasiteDeath()
     {
-        dying = true;
         Debug.Log("GameManager: parasite meter hit zero - the player is dead");
+        return GameOver("the parasite took over");
+    }
 
-        ShowDeathScreen();
+    // The real game over: the "THEY GOT YOU" card, then back to the main menu with a fresh GameManager.
+    private System.Collections.IEnumerator GameOver(string subtitle)
+    {
+        dying = true;
+        ShowDeathScreen(subtitle);
         Time.timeScale = 0f;
         yield return new WaitForSecondsRealtime(deathScreenSeconds);
         Time.timeScale = 1f;
@@ -202,7 +239,7 @@ public class GameManager : MonoBehaviour
     }
 
     // A plain "they got you" card; it lives under this object, so it goes when the GameManager does.
-    private void ShowDeathScreen()
+    private void ShowDeathScreen(string subtitle)
     {
         var canvasGO = new GameObject("ParasiteDeathScreen", typeof(RectTransform), typeof(Canvas), typeof(UnityEngine.UI.CanvasScaler));
         canvasGO.transform.SetParent(transform, false);
@@ -223,7 +260,7 @@ public class GameManager : MonoBehaviour
         bg.GetComponent<UnityEngine.UI.Image>().color = new Color(0.02f, 0f, 0f, 0.96f);
 
         DeathText(canvasGO.transform, "THEY GOT YOU", 110f, new Color(0.75f, 0.08f, 0.06f), 40f);
-        DeathText(canvasGO.transform, "the parasite took over", 32f, new Color(0.55f, 0.55f, 0.55f), -60f);
+        DeathText(canvasGO.transform, subtitle, 32f, new Color(0.55f, 0.55f, 0.55f), -60f);
     }
 
     private static void DeathText(Transform parent, string text, float size, Color color, float y)
@@ -247,6 +284,16 @@ public class GameManager : MonoBehaviour
     // after returning from a battle, drop the player back where they were
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        // A lost battle: MinervaRescue puts him next to her behind the black screen once the scene has started
+        // (or back at the fight spot if she can't be found), instead of the usual return below.
+        if (rescuePending && (string.IsNullOrEmpty(returnScene) || scene.name == returnScene))
+        {
+            rescuePending = false;
+            Vector3 fallback = returnPosition;
+            hasReturnPoint = false;
+            Rescue().Begin(fallback, minervaSaves >= MaxMinervaSaves ? "R2" : "R1");
+            return;
+        }
         if (!hasReturnPoint) return;
         if (!string.IsNullOrEmpty(returnScene) && scene.name != returnScene) return;
 
