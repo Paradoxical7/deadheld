@@ -96,10 +96,6 @@ public static class ZoneGateSetup
             Debug.LogError("ZoneGateSetup: no door prefab at " + DoorPrefabPath);
             return;
         }
-        var promptSource = FindPickupPrompt(scene);
-        if (promptSource == null)
-            Debug.LogWarning("ZoneGateSetup: no existing StoryPickup prompt to reuse - the terminal will have no 'E' prompt.");
-
         Undo.SetCurrentGroupName("Build ID Gate Puzzle");
         int group = Undo.GetCurrentGroup();
 
@@ -110,10 +106,10 @@ public static class ZoneGateSetup
         Undo.RegisterCreatedObjectUndo(root, "Build ID Gate Puzzle");
 
         var ui = BuildUI(root.transform, out var noticeRoot, out var noticeText, out var keypad,
-                         out var rosterPanel, out var rosterText);
+                         out var rosterPanel, out var rosterText, out var rosterPrompt);
 
         int built = BuildDoors(root.transform, rooms, doorPrefab, noticeRoot, noticeText, keypad);
-        BuildRoster(root.transform, rooms, promptSource, rosterPanel, rosterText);
+        BuildRoster(root.transform, rooms, rosterPrompt, rosterPanel, rosterText);
         MoveEnemyIntoLab();
 
         Undo.CollapseUndoOperations(group);
@@ -311,7 +307,8 @@ public static class ZoneGateSetup
 
         var anchor = new GameObject("PromptAnchor");
         anchor.transform.SetParent(roster.transform, false);
-        anchor.transform.localPosition = new Vector3(0f, 0.6f, 0f);
+        // Just in front of the desk's edge and low (local -z is the desk's front), so it sits below the bright wall screens.
+        anchor.transform.localPosition = new Vector3(0f, 0.4f, -0.55f);
 
         // Reach from in front of the desk.
         var trigger = roster.AddComponent<SphereCollider>();
@@ -480,18 +477,6 @@ public static class ZoneGateSetup
         return desk.transform;
     }
 
-    // The "E - INTERACT" prompt the story pickups already share.
-    private static GameObject FindPickupPrompt(UnityEngine.SceneManagement.Scene scene)
-    {
-        foreach (var p in Object.FindObjectsByType<StoryPickup>(FindObjectsInactive.Include))
-        {
-            if (p.gameObject.scene != scene) continue;
-            var prompt = new SerializedObject(p).FindProperty("prompt").objectReferenceValue as GameObject;
-            if (prompt != null) return prompt;
-        }
-        return null;
-    }
-
     private static Bounds FloorBounds(Transform room)
     {
         bool any = false;
@@ -581,7 +566,8 @@ public static class ZoneGateSetup
     // --- UI ---
 
     private static GameObject BuildUI(Transform parent, out GameObject noticeRoot, out TMP_Text noticeText,
-                                      out LabKeypad keypad, out GameObject rosterPanel, out TMP_Text rosterText)
+                                      out LabKeypad keypad, out GameObject rosterPanel, out TMP_Text rosterText,
+                                      out GameObject rosterPrompt)
     {
         var canvasGO = new GameObject("ZoneGate_UI", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
         canvasGO.transform.SetParent(parent, false);
@@ -650,6 +636,18 @@ public static class ZoneGateSetup
         Stretch(cont.rectTransform, new Vector2(30f, 20f));
         rosterPanel = roster.gameObject;
         rosterPanel.SetActive(false);
+
+        // The roster's own "E" prompt: dark box, light edge, amber text, readable over the bright wall screens.
+        var prompt = Panel("RosterPrompt", root, new Color(0f, 0f, 0f, 0.85f));
+        prompt.rectTransform.sizeDelta = new Vector2(380f, 64f);
+        var edge = prompt.gameObject.AddComponent<Outline>();
+        edge.effectColor = new Color(1f, 0.78f, 0.35f, 0.8f);
+        edge.effectDistance = new Vector2(2f, -2f);
+        var promptText = Text("Text", prompt.transform, "E - READ ROSTER", 30f, TextAlignmentOptions.Center, new Color(1f, 0.8f, 0.4f));
+        promptText.fontStyle = FontStyles.Bold;
+        Stretch(promptText.rectTransform, Vector2.zero);
+        rosterPrompt = prompt.gameObject;
+        rosterPrompt.SetActive(false);
 
         return canvasGO;
     }

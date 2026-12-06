@@ -10,7 +10,7 @@ using UnityEngine.UI;
 //   1. Redraws Assets/Art/UI/Zone1_Map.png top-down from every floor piece under Zone1_Updated/Rooms and /Hallways
 //      (renderers on objects named Floor*, or under one), in the original style: grid, hallways, rooms, hub, cryo.
 //   2. Points the scene's ZoneMapUI at the new covered area, so the player dot lines up.
-//   3. Replaces the room labels and the static markers (Minerva, story pickups, the Deimos door) on the map.
+//   3. Replaces the room labels and the markers (Minerva, whose dot follows her live, and the Deimos door) on the map.
 // Re-run it whenever the layout changes, then save the scene.
 public static class ZoneMapBuilder
 {
@@ -37,7 +37,6 @@ public static class ZoneMapBuilder
     private static readonly Color32 Outline = new Color32(170, 214, 236, 255);
 
     private static readonly Color MinervaColor = new Color(0.4f, 1f, 0.8f);     // her visor colour
-    private static readonly Color PickupColor = new Color(1f, 0.82f, 0.3f);
     private static readonly Color DoorColor = new Color(1f, 0.45f, 0.35f);
 
     // Room / hallway name fragment -> label. null = deliberately unlabelled (no spoilers).
@@ -101,13 +100,11 @@ public static class ZoneMapBuilder
             return false;
         }
 
-        // Markers: static positions, taken from the scene now.
+        // Markers: Minerva (her dot follows her while the map is open) and the Deimos door.
         var markers = new List<(string name, Vector3 pos, string kind)>();
         var npc = FindInScene<NpcInteract>(scene);
         if (npc != null) markers.Add(("Minerva", npc.transform.position, "npc"));
         else Debug.LogWarning("ZoneMapBuilder: no NpcInteract (Minerva) in the scene - no marker for her.");
-        foreach (var t in AllTransforms(scene))
-            if (t.name.StartsWith("Pickup_")) markers.Add((t.name.Substring("Pickup_".Length), t.position, "pickup"));
         var deimos = FindByName(scene, "Deimos_Door");
         if (deimos != null) markers.Add(("DeimosDoor", deimos.position, "door"));
         else Debug.LogWarning("ZoneMapBuilder: no Deimos_Door in the scene - no marker or DEIMOS label.");
@@ -122,7 +119,7 @@ public static class ZoneMapBuilder
         var sprite = WriteMapPng(areas, worldMin, worldMax);
         if (sprite == null) return false;
 
-        ApplyToUi(ui, sprite, worldMin, worldMax, areas, markers, deimos);
+        ApplyToUi(ui, sprite, worldMin, worldMax, areas, markers, deimos, npc != null ? npc.transform : null);
         Debug.Log("ZoneMapBuilder: map rebuilt from " + areas.Count + " floor pieces, covering x " + worldMin.x + ".." + worldMax.x +
                   ", z " + worldMin.y + ".." + worldMax.y + ", with " + markers.Count + " marker(s). Save the scene to keep it.");
         return true;
@@ -246,7 +243,7 @@ public static class ZoneMapBuilder
     // --- UI ---
 
     private static void ApplyToUi(ZoneMapUI ui, Sprite sprite, Vector2 worldMin, Vector2 worldMax, List<Area> areas,
-                                  List<(string name, Vector3 pos, string kind)> markers, Transform deimos)
+                                  List<(string name, Vector3 pos, string kind)> markers, Transform deimos, Transform npc)
     {
         var so = new SerializedObject(ui);
         var mapRT = so.FindProperty("mapImage").objectReferenceValue as RectTransform;
@@ -300,12 +297,25 @@ public static class ZoneMapBuilder
             AddLabel(mapRT, text, MapPoint(new Vector2(g.Value.center.x, g.Value.center.z), worldMin, worldMax, mapSize), 20f);
         }
 
-        // Static markers. (Hiding collected pickups is a separate follow-up.)
+        // Markers, placed where things stand now; ZoneMapUI moves Minerva's dot to follow her while the map is open.
+        RectTransform npcMarker = null;
         foreach (var m in markers)
         {
             var at = MapPoint(new Vector2(m.pos.x, m.pos.z), worldMin, worldMax, mapSize);
-            AddMarker(mapRT, MarkerPrefix + m.name, m.kind, at);
+            var marker = AddMarker(mapRT, MarkerPrefix + m.name, m.kind, at);
+            if (m.kind == "npc") npcMarker = marker;
         }
+        var tso = new SerializedObject(ui);
+        var tracked = tso.FindProperty("trackedMarkers");
+        tracked.arraySize = 0;
+        if (npc != null && npcMarker != null)
+        {
+            tracked.arraySize = 1;
+            var entry = tracked.GetArrayElementAtIndex(0);
+            entry.FindPropertyRelative("target").objectReferenceValue = npc;
+            entry.FindPropertyRelative("marker").objectReferenceValue = npcMarker;
+        }
+        tso.ApplyModifiedProperties();
         if (deimos != null)
         {
             var at = MapPoint(new Vector2(deimos.position.x, deimos.position.z), worldMin, worldMax, mapSize);
@@ -342,13 +352,14 @@ public static class ZoneMapBuilder
         label.rectTransform.anchoredPosition = at;
     }
 
-    private static void AddMarker(Transform parent, string name, string kind, Vector2 at)
+    private static RectTransform AddMarker(Transform parent, string name, string kind, Vector2 at)
     {
         var img = Icon(name, parent, kind);
         img.rectTransform.anchoredPosition = at;
+        return img.rectTransform;
     }
 
-    // Minerva = round dot, pickup = diamond, door = bar.
+    // Minerva = round dot, door = bar.
     private static Image Icon(string name, Transform parent, string kind)
     {
         var go = new GameObject(name, typeof(RectTransform));
@@ -363,11 +374,6 @@ public static class ZoneMapBuilder
                 img.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
                 img.color = MinervaColor;
                 rt.sizeDelta = new Vector2(16f, 16f);
-                break;
-            case "pickup":
-                img.color = PickupColor;
-                rt.sizeDelta = new Vector2(11f, 11f);
-                rt.localRotation = Quaternion.Euler(0f, 0f, 45f);
                 break;
             default:
                 img.color = DoorColor;
@@ -389,7 +395,7 @@ public static class ZoneMapBuilder
         rt.anchoredPosition = map.anchoredPosition + new Vector2(map.sizeDelta.x * 0.5f + 40f, -map.sizeDelta.y * 0.5f + 60f);
         rt.sizeDelta = Vector2.zero;
 
-        var rows = new[] { ("npc", "MINERVA"), ("pickup", "ITEM"), ("door", "DOOR"), ("player", "YOU") };
+        var rows = new[] { ("npc", "MINERVA"), ("door", "DOOR"), ("player", "YOU") };
         for (int i = 0; i < rows.Length; i++)
         {
             float y = (rows.Length - 1 - i) * 30f;
