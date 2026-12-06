@@ -14,15 +14,7 @@ public class BuffIcon : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     private StatusEffect effect;
     private BuffBar owner;
 
-    public void Setup(StatusEffect e, BuffBar bar, Sprite icon)
-    {
-        effect = e;
-        owner = bar;
-        background.color = e.isDebuff ? debuffColor : buffColor;
-        iconImage.sprite = icon;
-        iconImage.enabled = icon != null;
-        stackText.text = e.stacks > 1 ? e.stacks.ToString() : "";
-    }
+    public bool tintBackground = true;
 
     public void OnPointerEnter(PointerEventData eventData)
     {
@@ -32,5 +24,17 @@ public class BuffIcon : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     public void OnPointerExit(PointerEventData eventData)
     {
         owner.HideTooltip();
+    }
+
+    public void Setup(StatusEffect e, BuffBar bar, Sprite icon)
+    {
+        effect = e;
+        owner = bar;
+        // clear (not hidden) so the square still catches the mouse for the tooltip
+        background.color = tintBackground ? (e.isDebuff ? debuffColor : buffColor) : Color.clear;
+        iconImage.sprite = icon;
+        iconImage.preserveAspect = true;
+        iconImage.enabled = icon != null;
+        stackText.text = e.stacks > 1 ? e.stacks.ToString() : "";
     }
 }

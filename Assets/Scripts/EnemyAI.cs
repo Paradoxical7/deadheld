@@ -170,7 +170,7 @@ public class EnemyAI : MonoBehaviour
         EnemyIdentity identity = GetComponent<EnemyIdentity>();
         if (identity != null && GameManager.Instance != null)
         {
-            GameManager.Instance.SetPendingEnemy(identity.role, identity.stage);
+            GameManager.Instance.SetPendingEnemy(identity.role);
         }
 
         EnemyID enemyId = GetComponent<EnemyID>();

@@ -8,7 +8,6 @@ public class GameManager : MonoBehaviour
 
     [Header("Enemy that triggered combat")]
     public EnemyIdentity.EnemyRole pendingEnemyRole;
-    public EnemyIdentity.EnemyStage pendingEnemyStage;
     public bool hasPendingEnemy = false;
 
     public string pendingEnemyId;                 // which enemy triggered combat
@@ -272,12 +271,11 @@ public class GameManager : MonoBehaviour
         hasReturnPoint = true;
     }
 
-    public void SetPendingEnemy(EnemyIdentity.EnemyRole role, EnemyIdentity.EnemyStage stage)
+    public void SetPendingEnemy(EnemyIdentity.EnemyRole role)
     {
         pendingEnemyRole = role;
-        pendingEnemyStage = stage;
         hasPendingEnemy = true;
-        Debug.Log("GameManager: battle queued vs " + role + " (" + stage + ")");
+        Debug.Log("GameManager: battle queued vs " + role);
     }
 
     // called once per won fight (BattleOutcome); also buys back parasite time

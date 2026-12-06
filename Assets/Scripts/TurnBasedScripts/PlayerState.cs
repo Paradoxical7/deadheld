@@ -32,8 +32,11 @@ public class PlayerState : MonoBehaviour
     public bool IsAlive { get { return currentState != TurnState.DEAD; } }
     public bool IsFeared { get { return statuses.Has(StatusId.Fear); } }
 
+    private Animator animator;
+
     void Start()
     {
+        animator = GetComponentInChildren<Animator>();
         startPosition = transform.position;
         selector.SetActive(false);
         BSM = GameObject.Find("BattleManager").GetComponent<BattleStateMachine>();
@@ -166,7 +169,9 @@ public class PlayerState : MonoBehaviour
                 break;
         }
 
-        BSM.onActionComplete();
+        PlayMoveAnimation(move);
+        if (move.animDuration > 0f) StartCoroutine(FinishAfter(move.animDuration));
+        else BSM.onActionComplete(); // no animation set: instant, as before
     }
 
     public void UseItem(ItemData item)
@@ -221,36 +226,48 @@ public class PlayerState : MonoBehaviour
         AttackRoll roll = Combat.PrepareAttack(damage, player.critChance, statuses);
         int hits = Mathf.Max(1, pendingMove.hits);
 
-        if (pendingMove.target == MoveTarget.AllEnemies)
-        {
-            yield return new WaitForSeconds(0.5f);
+        // area moves have no single target to walk up to
+        bool aoe = pendingMove.target == MoveTarget.AllEnemies;
+        MoveApproach approach = aoe || enemyToAttack == null ? MoveApproach.Stay : pendingMove.approach;
 
-            for (int h = 0; h < hits; h++)
+        if (approach != MoveApproach.Stay)
+        {
+            Vector3 e = enemyToAttack.transform.position;
+            Vector3 spot = new Vector3(e.x - pendingMove.approachDistance, e.y, e.z);
+            yield return StartCoroutine(MoveInto(approach, spot));
+        }
+
+        PlayMoveAnimation(pendingMove);
+
+        float elapsed = pendingMove.hitDelay;
+        yield return new WaitForSeconds(pendingMove.hitDelay);
+
+        for (int h = 0; h < hits; h++)
+        {
+            if (aoe)
             {
                 // copy the list, enemies remove themselves when they die
                 foreach (GameObject enemyObj in new List<GameObject>(BSM.EnemyInBattle))
                     DealDamage(enemyObj, roll);
-
-                if (h < hits - 1) yield return new WaitForSeconds(0.25f);
             }
-
-            yield return new WaitForSeconds(0.5f);
-        }
-        else
-        {
-            Vector3 enemyPosition = new Vector3(enemyToAttack.transform.position.x - 1.5f, enemyToAttack.transform.position.y, enemyToAttack.transform.position.z);
-            while (MoveTo(enemyPosition)) { yield return null; }
-
-            yield return new WaitForSeconds(0.5f);
-
-            for (int h = 0; h < hits; h++)
+            else
             {
                 DealDamage(enemyToAttack, roll);
-                if (h < hits - 1) yield return new WaitForSeconds(0.25f);
             }
 
-            while (MoveTo(startPosition)) { yield return null; }
+            if (h < hits - 1)
+            {
+                yield return new WaitForSeconds(pendingMove.hitInterval);
+                elapsed += pendingMove.hitInterval;
+            }
         }
+
+        // let the animation finish before leaving
+        if (pendingMove.animDuration > elapsed)
+            yield return new WaitForSeconds(pendingMove.animDuration - elapsed);
+
+        if (approach != MoveApproach.Stay)
+            yield return StartCoroutine(MoveHome(approach));
 
         actionStarted = false;
         currentState = TurnState.WAITING;
@@ -360,5 +377,30 @@ public class PlayerState : MonoBehaviour
         BSM.PlayerInBattle.Remove(this.gameObject);
         BSM.PlayersToManage.Remove(this.gameObject);
         gameObject.SetActive(false);
+    }
+
+    private void PlayMoveAnimation(PlayerMove move)
+    {
+        if (animator == null || string.IsNullOrEmpty(move.animTrigger)) return;
+        animator.ResetTrigger(move.animTrigger);
+        animator.SetTrigger(move.animTrigger);
+    }
+
+    private IEnumerator MoveInto(MoveApproach approach, Vector3 spot)
+    {
+        if (approach == MoveApproach.Slide) { while (MoveTo(spot)) { yield return null; } }
+        else if (approach == MoveApproach.Teleport) { transform.position = spot; }
+    }
+
+    private IEnumerator MoveHome(MoveApproach approach)
+    {
+        if (approach == MoveApproach.Slide) { while (MoveTo(startPosition)) { yield return null; } }
+        else if (approach == MoveApproach.Teleport) { transform.position = startPosition; }
+    }
+
+    private IEnumerator FinishAfter(float seconds)
+    {
+        yield return new WaitForSeconds(seconds);
+        BSM.onActionComplete();
     }
 }
