@@ -1943,7 +1943,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerState
   player:
-    name: player
+    name: Simon
     baseHP: 100
     currentHP: 0
     baseNRG: 5
@@ -6649,7 +6649,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.22000001, y: 0.30454424}
   m_AnchorMax: {x: 0.79, y: 0.8477721}
-  m_AnchoredPosition: {x: -0.50000286, y: 0}
+  m_AnchoredPosition: {x: -0.5000019, y: 0}
   m_SizeDelta: {x: -0.18159866, y: 0.29299927}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1753908063
