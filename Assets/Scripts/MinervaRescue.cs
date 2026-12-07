@@ -20,6 +20,7 @@ public class MinervaRescue : MonoBehaviour
     private const float MinDistance = 2.1f;
 
     private Image fade;
+    private GameObject fadeCanvas;   // kept directly: Image.canvas is null while the overlay is switched off
     private bool dialogueDone;
 
     // ---- battle scene ----
@@ -192,13 +193,15 @@ public class MinervaRescue : MonoBehaviour
     {
         EnsureOverlay();
         fade.color = new Color(0f, 0f, 0f, alpha);
-        fade.canvas.gameObject.SetActive(alpha > 0f);   // gone when clear, so it never sits over the HUD
+        fadeCanvas.SetActive(alpha > 0f);   // gone when clear, so it never sits over the HUD
     }
 
     private void EnsureOverlay()
     {
-        if (fade != null) return;
+        if (fade != null && fadeCanvas != null) return;
+        if (fadeCanvas != null) Destroy(fadeCanvas);
         var canvasGO = new GameObject("RescueFade", typeof(RectTransform), typeof(Canvas));
+        fadeCanvas = canvasGO;
         canvasGO.transform.SetParent(transform, false);
         var canvas = canvasGO.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;

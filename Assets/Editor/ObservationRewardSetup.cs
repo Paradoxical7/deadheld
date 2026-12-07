@@ -270,8 +270,8 @@ public static class ObservationRewardSetup
         scaler.matchWidthOrHeight = 0.5f;
         var root = canvasGO.transform;
 
-        medPrompt = Prompt(root, "MedkitPrompt", "E - TAKE MEDKIT\n<size=70%>Medicine x" + MedicineCount + "  (only one choice)</size>");
-        boostPrompt = Prompt(root, "StatBoostPrompt", "E - TAKE STAT BOOST\n<size=70%>+" + CritBonus + "% crit  (only one choice)</size>");
+        medPrompt = Prompt(root, "MedkitPrompt", "Medkit");
+        boostPrompt = Prompt(root, "StatBoostPrompt", "Stats boost");
 
         // Confirmation line near the top: a container (shown/hidden by RewardChoice) with the dark box, then the text over it
         var holder = new GameObject("Toast", typeof(RectTransform));

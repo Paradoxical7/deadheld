@@ -29,6 +29,9 @@ public class GameManager : MonoBehaviour
     public bool labEnemyDefeated = false;         // the Lab enemy was beaten: the security lockdown lifts
     public const string LabDoorCode = "29147";    // Simon Hale's crew ID, on the Security roster
     public const string LabEnemyId = "Lab_Enemy"; // EnemyID.id of the enemy guarding the Lab
+    public const string CrewEnemyId = "Crew_Enemy";   // EnemyID.id of the optional Crew Quarters enemy
+    public float crewBonusMaxHP = 40f;                // permanent boost for beating it (once per run)
+    public float crewBonusCrit = 10f;
     public int minervaSaves = 0;                  // battles lost that Minerva pulled Simon back from
     public const int MaxMinervaSaves = 4;         // the next loss after this many is a real game over
     private bool rescuePending;                   // a lost battle is reloading Zone 1 for a Minerva rescue
@@ -335,8 +338,7 @@ public class GameManager : MonoBehaviour
         if (parasiteActive)
             parasiteCurrent = Mathf.Min(parasiteMax, parasiteCurrent + parasiteRestorePerKill);
 
-        if (!string.IsNullOrEmpty(id))
-            defeatedEnemies.Add(id);
+        bool firstTime = !string.IsNullOrEmpty(id) && defeatedEnemies.Add(id);
 
         // Only the Lab enemy lifts the lockdown on the sealed room doors.
         if (id == LabEnemyId && !labEnemyDefeated)
@@ -344,6 +346,27 @@ public class GameManager : MonoBehaviour
             labEnemyDefeated = true;
             Debug.Log("GameManager: Lab enemy defeated - security lockdown lifted");
         }
+        // The optional Crew Quarters enemy: a one-time permanent boost, on top of the normal reward pick.
+        else if (id == CrewEnemyId && firstTime)
+        {
+            ApplyCrewBoost();
+        }
+    }
+
+    // Same as the reward screen's Health / Crit boosts. Runs while the battle scene is still up, so the
+    // live battle HP is raised too; otherwise the win's HP save would clamp the extra current HP away.
+    private void ApplyCrewBoost()
+    {
+        maxHP += crewBonusMaxHP;
+        currentHP += crewBonusMaxHP;
+        foreach (PlayerState ps in FindObjectsByType<PlayerState>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            ps.player.baseHP += crewBonusMaxHP;
+            ps.player.currentHP += crewBonusMaxHP;
+        }
+        PlayerProgress.bonusCrit += crewBonusCrit;
+        Debug.Log($"GameManager: Crew enemy defeated - +{crewBonusMaxHP} max HP (now {maxHP}), " +
+                  $"+{crewBonusCrit}% crit (now {PlayerProgress.Crit}%)");
     }
 
     public bool IsEnemyDefeated(string id)
