@@ -5,6 +5,7 @@ public class EmergencyLightFlicker : MonoBehaviour
 {
     public Light emergencyLight;
     public Renderer emissiveRenderer;
+    public AudioSource lightAudio;
 
     public float minWaitTime = 3f;
     public float maxWaitTime = 10f;
@@ -67,6 +68,10 @@ public class EmergencyLightFlicker : MonoBehaviour
                     "_EmissionColor", Color.black
                 );
 
+                // Play electrical shutdown sound
+                if (lightAudio != null)
+                    lightAudio.Play();
+
                 // Random OFF duration
                 float offTime = Random.Range(
                     minFlickerSpeed, maxFlickerSpeed
@@ -78,6 +83,10 @@ public class EmergencyLightFlicker : MonoBehaviour
                 emissiveMaterial.SetColor(
                     "_EmissionColor", originalEmission
                 );
+
+                // Stop the electrical sound
+                if (lightAudio != null)
+                    lightAudio.Stop();
 
                 // Random ON duration
                 float onTime = Random.Range(

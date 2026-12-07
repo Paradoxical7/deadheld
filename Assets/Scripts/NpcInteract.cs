@@ -45,6 +45,8 @@ public class NpcInteract : MonoBehaviour
     public Transform Player => player != null ? player.transform : null;
     // Npc Patrol reads this to switch the walk animation on and off
     public Animator NpcAnimator=>npcAnimator;
+    // Her dialogue box player; MinervaRescue plays the rescue lines through it
+    public DialoguePlayer Dialogue=>dialoguePlayer;
 
     // Play Mode Options skips the reload, so these keep their last-session values.
     private void OnEnable()

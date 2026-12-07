@@ -12,6 +12,9 @@ public class PuzzleDoor : MonoBehaviour
     [SerializeField] private float closeDelay = 4f;
     [SerializeField] private float senseRadius = 3f;
 
+    [Header("Audio")]
+    [SerializeField] private AudioSource doorAudio;
+
     private Vector3 closedPos;
     private Vector3 openPos;
     private bool unlocked;
@@ -75,7 +78,14 @@ public class PuzzleDoor : MonoBehaviour
     {
         isOpen = open;
         emptyTimer = 0f;
-        if (open) SetBlocked(false);
+
+        if (open)
+        {
+            SetBlocked(false);
+
+            if (doorAudio != null && doorAudio.isActiveAndEnabled)
+                doorAudio.Play();
+        }
 
         if (moving != null) StopCoroutine(moving);
         moving = StartCoroutine(Slide(open ? openPos : closedPos, open));

@@ -49,6 +49,8 @@ public class BattleOutcome : MonoBehaviour
             if (GameManager.Instance != null)
                 GameManager.Instance.lastOutcome = GameManager.Outcome.Lost;
             SavePlayerHP(true);
+            // Minerva's rescue (or the real game over after the last one)
+            if (GameManager.Instance != null && GameManager.Instance.HandleBattleLoss()) return;
             ReturnFromBattle();
         }
     }
