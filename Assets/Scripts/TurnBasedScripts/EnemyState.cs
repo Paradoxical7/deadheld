@@ -23,9 +23,7 @@ public class EnemyState : MonoBehaviour
     public float protectThreshold = 0.4f; // protect allies below this fraction of max HP
     [HideInInspector] public GameObject protector; // set on the enemy being covered
     private GameObject protectedAlly; // set on the Guard
-    private int stageLevel = 0; // 0 = Stage1, 1 = Stage2, 2 = Stage3
-    private float stageDamageBonus = 0f;
-    public string displayName; // set by BattleManager, e.g. "Enemy Guard"
+    public string displayName;
     public bool reserveEnergyForProtect = true; // keep enough energy banked for Protect
 
     public float focusExtraEnergy = 1f;
@@ -39,21 +37,15 @@ public class EnemyState : MonoBehaviour
     public bool justSummoned; // set by BSM, makes a new arrival skip its first turn
     public bool IsAlive { get { return currentState != TurnState.DEAD; } }
 
+    private Animator animator;
+
     void Start()
     {
+        animator = GetComponentInChildren<Animator>(); // the boss model's Animator
+
         currentState = TurnState.WAITING;
         BSM = GameObject.Find("BattleManager").GetComponent<BattleStateMachine>();
         startPosition = transform.position;
-
-        // EnemyIdentity is on the child (EnemyObject), so search children
-        EnemyIdentity id = GetComponentInChildren<EnemyIdentity>();
-        if (id != null)
-        {
-            stageLevel = (int)id.stage;
-            enemy.baseNRG += stageLevel * 1f;   // +1 max energy per stage
-            stageDamageBonus = stageLevel * 2f; // +2 damage per stage on every attack
-        }
-        Debug.Log(gameObject.name + " stage level: " + (id != null ? stageLevel.ToString() : "no EnemyIdentity found"));
 
         enemy.currentHP = enemy.baseHP;
         enemy.currentNRG = 0f;
@@ -399,6 +391,7 @@ public class EnemyState : MonoBehaviour
     {
         BeginMove(move);
         Debug.Log(gameObject.name + " used " + move.moveName);
+        PlayMoveAnimation(move);
 
         if (move.effect == MoveEffect.Fortify)
         {
@@ -411,19 +404,38 @@ public class EnemyState : MonoBehaviour
                 "Gain " + Mathf.RoundToInt(move.effectValue) + " extra energy at the start of each turn.");
         }
 
-        StartCoroutine(FinishAfter(0.6f)); // short pause so the buff reads
+        StartCoroutine(FinishAfter(Mathf.Max(0.6f, move.animDuration)));
     }
 
     public void PerformDebuff(PlayerMove move, GameObject target)
     {
         BeginMove(move);
+        StartCoroutine(DebuffRoutine(move, target));
+    }
+
+    private IEnumerator DebuffRoutine(PlayerMove move, GameObject target)
+    {
         Debug.Log(gameObject.name + " used " + move.moveName);
 
+        MoveApproach approach = target != null ? move.approach : MoveApproach.Stay;
+        if (approach != MoveApproach.Stay)
+            yield return StartCoroutine(MoveInto(approach, SpotInFront(target, move.approachDistance)));
+
+        PlayMoveAnimation(move);
+        yield return new WaitForSeconds(move.hitDelay);
+
+        // the effect lands partway through the animation (the moment of the scream)
         PlayerState ps = target != null ? target.GetComponent<PlayerState>() : null;
         if (ps != null && move.effect == MoveEffect.Fear)
             ps.ApplyFear(Mathf.Max(1, move.effectDuration));
 
-        StartCoroutine(FinishAfter(0.6f));
+        float rest = move.animDuration - move.hitDelay;
+        if (rest > 0f) yield return new WaitForSeconds(rest);
+
+        if (approach != MoveApproach.Stay)
+            yield return StartCoroutine(MoveHome(approach));
+
+        BSM.onActionComplete();
     }
 
     private IEnumerator FinishAfter(float seconds)
@@ -447,13 +459,17 @@ public class EnemyState : MonoBehaviour
         actionStarted = true;
 
         // one crit roll covers every hit of the move
-        AttackRoll roll = Combat.PrepareAttack(currentMove.damage + stageDamageBonus, enemy.critChance, statuses);
+        AttackRoll roll = Combat.PrepareAttack(currentMove.damage, enemy.critChance, statuses);
         int hits = Mathf.Max(1, currentMove.hits);
+        MoveApproach approach = currentMove.approach;
 
-        Vector3 playerPosition = new Vector3(playerToAttack.transform.position.x + 1.5f, playerToAttack.transform.position.y, playerToAttack.transform.position.z);
-        while (MoveTo(playerPosition)) { yield return null; }
+        if (approach != MoveApproach.Stay)
+            yield return StartCoroutine(MoveInto(approach, SpotInFront(playerToAttack, currentMove.approachDistance)));
 
-        yield return new WaitForSeconds(0.5f);
+        PlayMoveAnimation(currentMove);
+
+        float elapsed = currentMove.hitDelay;
+        yield return new WaitForSeconds(currentMove.hitDelay);
 
         PlayerState target = playerToAttack.GetComponent<PlayerState>();
         if (target != null)
@@ -463,7 +479,7 @@ public class EnemyState : MonoBehaviour
                 if (!target.IsAlive) break;
 
                 Debug.Log(gameObject.name + " used " + currentMove.moveName + " on " + playerToAttack.name);
-                float dealt = target.TakeDamage(roll.damage, roll.isCrit); // HP actually lost (0 if dodged)
+                float dealt = target.TakeDamage(roll.damage, roll.isCrit);
 
                 // Mortal Wounds: each hit that lands has a chance to inflict bleed
                 if (dealt > 0f && target.IsAlive
@@ -478,11 +494,20 @@ public class EnemyState : MonoBehaviour
                     Heal(dealt * fraction);
                 }
 
-                if (h < hits - 1) yield return new WaitForSeconds(0.25f);
+                if (h < hits - 1)
+                {
+                    yield return new WaitForSeconds(currentMove.hitInterval);
+                    elapsed += currentMove.hitInterval;
+                }
             }
         }
 
-        while (MoveTo(startPosition)) { yield return null; }
+        // let the animation finish before leaving
+        if (currentMove.animDuration > elapsed)
+            yield return new WaitForSeconds(currentMove.animDuration - elapsed);
+
+        if (approach != MoveApproach.Stay)
+            yield return StartCoroutine(MoveHome(approach));
 
         actionStarted = false;
         currentState = TurnState.WAITING;
@@ -539,5 +564,31 @@ public class EnemyState : MonoBehaviour
     private bool MoveTo(Vector3 target)
     {
         return target != (transform.position = Vector3.MoveTowards(transform.position, target, animSpeed));
+    }
+
+    private void PlayMoveAnimation(PlayerMove move)
+    {
+        if (animator == null || string.IsNullOrEmpty(move.animTrigger)) return;
+        animator.ResetTrigger(move.animTrigger);
+        animator.SetTrigger(move.animTrigger);
+    }
+
+    // where this enemy stands to hit a player: in front of them, at its own height
+    private Vector3 SpotInFront(GameObject target, float distance)
+    {
+        Vector3 p = target.transform.position;
+        return new Vector3(p.x + distance, startPosition.y, p.z);
+    }
+
+    private IEnumerator MoveInto(MoveApproach approach, Vector3 spot)
+    {
+        if (approach == MoveApproach.Slide) { while (MoveTo(spot)) { yield return null; } }
+        else if (approach == MoveApproach.Teleport) { transform.position = spot; }
+    }
+
+    private IEnumerator MoveHome(MoveApproach approach)
+    {
+        if (approach == MoveApproach.Slide) { while (MoveTo(startPosition)) { yield return null; } }
+        else if (approach == MoveApproach.Teleport) { transform.position = startPosition; }
     }
 }

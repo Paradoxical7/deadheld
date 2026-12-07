@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using System.Linq;
 
 [System.Serializable]
 public class StatusIconEntry
@@ -114,5 +115,16 @@ public class BuffBar : MonoBehaviour
     public void HideTooltip()
     {
         if (tooltipPanel != null) tooltipPanel.gameObject.SetActive(false);
+    }
+
+    // fills the list with one slot per status, so each icon can just be dragged in
+    void OnValidate() { FillIconSlots(); }
+
+    [ContextMenu("Fill status icon slots")]
+    void FillIconSlots()
+    {
+        foreach (StatusId id in System.Enum.GetValues(typeof(StatusId)))
+            if (!statusIcons.Any(e => e.id == id))
+                statusIcons.Add(new StatusIconEntry { id = id });
     }
 }

@@ -3,7 +3,6 @@ using Color = UnityEngine.Color;
 
 public class EnemyIdentity : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     public enum EnemyRole
     {
         Guard,
@@ -12,29 +11,18 @@ public class EnemyIdentity : MonoBehaviour
         Boss
     }
 
-    public enum EnemyStage
-    {
-        Stage1,
-        Stage2,
-        Stage3
-    }
-
     [Header("Enemy Identity")]
     public EnemyRole role = EnemyRole.Guard;
-    public EnemyStage stage = EnemyStage.Stage1;
+
+    [Tooltip("Tint the renderer on this object by role. Turn off for models with their own art.")]
+    public bool applyColor = true;
 
     private Renderer _renderer;
 
     void Start()
     {
         _renderer = GetComponent<Renderer>();
-        SetColor();
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
+        if (applyColor && _renderer != null) SetColor();
     }
 
     void SetColor()
@@ -57,15 +45,6 @@ public class EnemyIdentity : MonoBehaviour
             default:
                 baseColor = Color.white;
                 break;
-        }
-
-        if (stage == EnemyStage.Stage2)
-        {
-            baseColor = baseColor * 0.7f;
-        }
-        else if (stage == EnemyStage.Stage3)
-        {
-            baseColor = baseColor * 0.4f;
         }
 
         _renderer.material.color = baseColor;

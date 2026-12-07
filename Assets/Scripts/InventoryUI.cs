@@ -58,6 +58,8 @@ public class InventoryUI : MonoBehaviour
 
     void Update()
     {
+        if (BossInteract.DialogOpen) return;
+
         if (TabPressed())
         {
             if (isOpen) Close(); else Open();

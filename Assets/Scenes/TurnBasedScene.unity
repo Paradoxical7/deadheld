@@ -1301,7 +1301,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 79d670e91ed7bb140afc7cb35c1672e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BattleOutcome
-  rewards: {fileID: 0}
+  rewards: {fileID: 1172997000}
   winDelay: 1
 --- !u!4 &310607590
 Transform:
@@ -1372,7 +1372,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BattleBanner
   label: {fileID: 608872065}
   fadeTime: 0.15
-  holdTime: 0.9
+  holdTime: 0.5
 --- !u!225 &315014870
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -1943,7 +1943,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerState
   player:
-    name: player
+    name: Simon
     baseHP: 100
     currentHP: 0
     baseNRG: 5
@@ -1954,7 +1954,7 @@ MonoBehaviour:
   currentState: 0
   selector: {fileID: 244922183}
   enemyToAttack: {fileID: 0}
-  weapon: {fileID: 11400000, guid: debfa744bf6bb8c4b88758f70166b790, type: 2}
+  weapon: {fileID: 11400000, guid: 1722cb9a9dc7c7e47b3f9339854541f5, type: 2}
   focusExtraEnergy: 1
   focusDamageIncrease: 0.15
   guardDamageReduction: 0.5
@@ -2707,7 +2707,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuffBar
   iconPrefab: {fileID: 4947140853036463784, guid: 3e99f96152bb0ab40ad5d6f1f507baed, type: 3}
   container: {fileID: 618613826}
-  statusIcons: []
+  statusIcons:
+  - id: 0
+    icon: {fileID: 2287264808913147217, guid: baf1110f9eed0bb47a8fe2f4a0cd53e9, type: 3}
+  - id: 1
+    icon: {fileID: 2389344158419190792, guid: b4841fb0117244742b9bc408af9eec08, type: 3}
+  - id: 2
+    icon: {fileID: 7165685144224666859, guid: bef98df8255b89d4bbc227724aadf3c3, type: 3}
+  - id: 3
+    icon: {fileID: -2926921066213700588, guid: 48f88643ca012184eb6cc056839f8ce0, type: 3}
+  - id: 4
+    icon: {fileID: 2287264808913147217, guid: baf1110f9eed0bb47a8fe2f4a0cd53e9, type: 3}
+  - id: 5
+    icon: {fileID: -804463969100803333, guid: 7cf1cb1b1ed97d5489a03a15d96f1480, type: 3}
+  - id: 6
+    icon: {fileID: -4819603152398896735, guid: 99e347a78fc7350429d2ee7c4ab42b56, type: 3}
+  - id: 7
+    icon: {fileID: 5264905639445576501, guid: 61985227319c52b4aa64aa690e233ebc, type: 3}
+  - id: 8
+    icon: {fileID: -8834173335524416302, guid: 2c98eaf722b59a240a664f6d0644d7cb, type: 3}
+  - id: 9
+    icon: {fileID: 8669662682751046717, guid: 8f0f93e1ea63f6243b6da2b2d411a74f, type: 3}
+  - id: 10
+    icon: {fileID: -1113768413280469179, guid: a1a64616ca1e69d45bf77ee4c292f171, type: 3}
   tooltipPanel: {fileID: 35443236}
   tooltipTitle: {fileID: 2050601457}
   tooltipBody: {fileID: 1510779762}
@@ -3635,6 +3657,12 @@ MonoBehaviour:
     effectDuration: 0
     description: 
     hits: 1
+    approach: 0
+    approachDistance: 1.5
+    animTrigger: 
+    hitDelay: 0.5
+    hitInterval: 0.25
+    animDuration: 0
   - moveName: Attack 2
     energyCost: 3
     damage: 20
@@ -3648,6 +3676,12 @@ MonoBehaviour:
     effectDuration: 0
     description: 
     hits: 1
+    approach: 0
+    approachDistance: 1.5
+    animTrigger: 
+    hitDelay: 0.5
+    hitInterval: 0.25
+    animDuration: 0
   healThreshold: 0.6
   protectThreshold: 0.4
   protector: {fileID: 0}
@@ -4139,6 +4173,12 @@ MonoBehaviour:
     effectDuration: 0
     description: 
     hits: 1
+    approach: 0
+    approachDistance: 1.5
+    animTrigger: 
+    hitDelay: 0.5
+    hitInterval: 0.25
+    animDuration: 0
   - moveName: Attack 2
     energyCost: 3
     damage: 20
@@ -4152,6 +4192,12 @@ MonoBehaviour:
     effectDuration: 0
     description: 
     hits: 1
+    approach: 0
+    approachDistance: 1.5
+    animTrigger: 
+    hitDelay: 0.5
+    hitInterval: 0.25
+    animDuration: 0
   healThreshold: 0.6
   protectThreshold: 0.4
   protector: {fileID: 0}
@@ -4883,7 +4929,7 @@ MonoBehaviour:
   pool:
   - title: Antidote
     description: Adds an Antidote to your bag.
-    icon: {fileID: -4309052813879496664, guid: 66c76b3c2f114d9438943eeadaeecdfa, type: 3}
+    icon: {fileID: 2305344393871733874, guid: 812806c8ec523e0439a162f2ef7abb1d, type: 3}
     type: 0
     rarity: 0
     weight: 10
@@ -4892,7 +4938,7 @@ MonoBehaviour:
     weapon: {fileID: 0}
   - title: Crit Chance
     description: Permanently gain +5% critical hit chance.
-    icon: {fileID: -4309052813879496664, guid: 66c76b3c2f114d9438943eeadaeecdfa, type: 3}
+    icon: {fileID: 7089555448052955892, guid: 049e2e159872da148a6ea72904d9fc24, type: 3}
     type: 1
     rarity: 0
     weight: 10
@@ -4901,7 +4947,7 @@ MonoBehaviour:
     weapon: {fileID: 0}
   - title: Dodge Chance
     description: Permanently gain +5% dodge chance.
-    icon: {fileID: -4309052813879496664, guid: 66c76b3c2f114d9438943eeadaeecdfa, type: 3}
+    icon: {fileID: -8212474481799986886, guid: 67f828819e3f8d648a183ceb5f55616c, type: 3}
     type: 2
     rarity: 0
     weight: 5
@@ -4910,7 +4956,7 @@ MonoBehaviour:
     weapon: {fileID: 0}
   - title: Energy Chance
     description: Permanently gain a +5% chance to gain an extra energy at the start of each turn.
-    icon: {fileID: -4309052813879496664, guid: 66c76b3c2f114d9438943eeadaeecdfa, type: 3}
+    icon: {fileID: -948762779750004947, guid: ca0bf763b3773664d8521dc09d3e379d, type: 3}
     type: 3
     rarity: 0
     weight: 10
@@ -4919,7 +4965,7 @@ MonoBehaviour:
     weapon: {fileID: 0}
   - title: Damage Boost
     description: Permanently deal +3% damage with every damaging move.
-    icon: {fileID: -4309052813879496664, guid: 66c76b3c2f114d9438943eeadaeecdfa, type: 3}
+    icon: {fileID: -9114807555538752285, guid: 51288a79cd0e3c04dac91271010fd287, type: 3}
     type: 4
     rarity: 1
     weight: 8
@@ -4928,7 +4974,7 @@ MonoBehaviour:
     weapon: {fileID: 0}
   - title: Health Boost
     description: Permanently gain +8 max HP, and heal that much now.
-    icon: {fileID: -4309052813879496664, guid: 66c76b3c2f114d9438943eeadaeecdfa, type: 3}
+    icon: {fileID: -1114153419710910076, guid: 3c9e8f5e354ac6742bd1699f0c6aa6f2, type: 3}
     type: 5
     rarity: 1
     weight: 6
@@ -4937,7 +4983,7 @@ MonoBehaviour:
     weapon: {fileID: 0}
   - title: Max Energy
     description: Permanently gain +1 max energy.
-    icon: {fileID: -4309052813879496664, guid: 66c76b3c2f114d9438943eeadaeecdfa, type: 3}
+    icon: {fileID: -2348909598356786539, guid: 5a082d559d6c15c42a8e738fbdf46f3e, type: 3}
     type: 6
     rarity: 1
     weight: 6
@@ -4946,7 +4992,7 @@ MonoBehaviour:
     weapon: {fileID: 0}
   - title: Medicine
     description: Adds a Medicine to your bag. Use it in battle to restore 25 HP.
-    icon: {fileID: -4309052813879496664, guid: 66c76b3c2f114d9438943eeadaeecdfa, type: 3}
+    icon: {fileID: -5635085767928131106, guid: 6b91e32511d0bfa49b5552371a35f44a, type: 3}
     type: 7
     rarity: 0
     weight: 10
@@ -4955,7 +5001,7 @@ MonoBehaviour:
     weapon: {fileID: 0}
   - title: Adrenaline
     description: Use Adrenaline in battle to gain +1 energy at the start of your next 2 turns.
-    icon: {fileID: -4309052813879496664, guid: 66c76b3c2f114d9438943eeadaeecdfa, type: 3}
+    icon: {fileID: -3441092014068344160, guid: 21a1cd2126ebb6842b8061136ad4798f, type: 3}
     type: 7
     rarity: 1
     weight: 8
@@ -4964,7 +5010,7 @@ MonoBehaviour:
     weapon: {fileID: 0}
   - title: Shotgun
     description: Unlocks the Shotgun weapon. Equip it in your inventory (TAB).
-    icon: {fileID: -4309052813879496664, guid: 66c76b3c2f114d9438943eeadaeecdfa, type: 3}
+    icon: {fileID: 4161039767378812005, guid: 876dfc3078a1ac242a4f19a06edc045c, type: 3}
     type: 8
     rarity: 2
     weight: 3
@@ -4973,7 +5019,7 @@ MonoBehaviour:
     weapon: {fileID: 11400000, guid: ea8592dc16c67474c8c94a2c7cd9028c, type: 2}
   - title: Machete
     description: Unlocks the Machete weapon. Equip it in your inventory (TAB).
-    icon: {fileID: -4309052813879496664, guid: 66c76b3c2f114d9438943eeadaeecdfa, type: 3}
+    icon: {fileID: 8961243642697689615, guid: fecff829d85d3f04d8d275492f2c765e, type: 3}
     type: 8
     rarity: 2
     weight: 2
@@ -5571,6 +5617,7 @@ Transform:
   - {fileID: 1071438246}
   - {fileID: 550966107}
   - {fileID: 176889496}
+  - {fileID: 1387680947}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1386770253
@@ -5690,6 +5737,37 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 614f4191954a0ad4ca7276587818e69e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatantHUD
+--- !u!1 &1387680946
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1387680947}
+  m_Layer: 0
+  m_Name: BossSpawnPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1387680947
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1387680946}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 0.93000007, y: 0, z: -4.55}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1383650355}
+  m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
 --- !u!1 &1437386238
 GameObject:
   m_ObjectHideFlags: 0
@@ -6571,7 +6649,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.22000001, y: 0.30454424}
   m_AnchorMax: {x: 0.79, y: 0.8477721}
-  m_AnchoredPosition: {x: -0.50000286, y: 0}
+  m_AnchoredPosition: {x: -0.5000019, y: 0}
   m_SizeDelta: {x: -0.18159866, y: 0.29299927}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1753908063
@@ -7255,7 +7333,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2071d82f25a99df468ca849867527030, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BattleEnemyLook
-  enemyMaterial: {fileID: 2100000, guid: 78f57a3ef6086d74f95febde84fab13e, type: 2}
+  enemyMaterial: {fileID: 0}
   checkInterval: 0.25
 --- !u!4 &1814825828
 Transform:
@@ -8505,7 +8583,7 @@ MonoBehaviour:
   moveSelectPanel: {fileID: 939335364}
   itemPanel: {fileID: 2028816349}
   itemListParent: {fileID: 1915963244}
-  itemSlotPrefab: {fileID: 0}
+  itemSlotPrefab: {fileID: 5846359228972191935, guid: a2aa28bab15a0fb4daad4e5d80ed8fc1, type: 3}
   itemDescriptionText: {fileID: 1270012692}
   noItemsText: {fileID: 827528026}
   backButton: {fileID: 1315005078}
@@ -8536,22 +8614,18 @@ MonoBehaviour:
   maxEnemies: 4
   enemyRoster:
   - role: 2
-    stage: 0
     prefab: {fileID: 5174704887512687192, guid: a229f522b366c5045bb7b90ab5b7a01c, type: 3}
     inRandomPool: 1
     soloEncounter: 0
   - role: 1
-    stage: 0
     prefab: {fileID: 4295359177494440511, guid: 2591914e207383c4ea71cec795a9e83e, type: 3}
     inRandomPool: 1
     soloEncounter: 0
   - role: 0
-    stage: 0
     prefab: {fileID: 1388938893773664036, guid: 91440a1feadd1e448bc0948bfa9aa138, type: 3}
     inRandomPool: 1
     soloEncounter: 0
   - role: 3
-    stage: 0
     prefab: {fileID: 4295359177494440511, guid: d1ba534e813df9446b46512fa3766d99, type: 3}
     inRandomPool: 0
     soloEncounter: 1
@@ -8563,6 +8637,7 @@ MonoBehaviour:
   - {fileID: 550966107}
   - {fileID: 176889496}
   debugMainEnemy: {fileID: 4295359177494440511, guid: d1ba534e813df9446b46512fa3766d99, type: 3}
+  soloSpawnPoint: {fileID: 1387680947}
 --- !u!1001 &2005398686
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9197,6 +9272,12 @@ MonoBehaviour:
     effectDuration: 0
     description: 
     hits: 1
+    approach: 0
+    approachDistance: 1.5
+    animTrigger: 
+    hitDelay: 0.5
+    hitInterval: 0.25
+    animDuration: 0
   - moveName: Attack 2
     energyCost: 3
     damage: 20
@@ -9210,6 +9291,12 @@ MonoBehaviour:
     effectDuration: 0
     description: 
     hits: 1
+    approach: 0
+    approachDistance: 1.5
+    animTrigger: 
+    hitDelay: 0.5
+    hitInterval: 0.25
+    animDuration: 0
   healThreshold: 0.6
   protectThreshold: 0.4
   protector: {fileID: 0}
@@ -9450,6 +9537,12 @@ MonoBehaviour:
     effectDuration: 0
     description: 
     hits: 1
+    approach: 0
+    approachDistance: 1.5
+    animTrigger: 
+    hitDelay: 0.5
+    hitInterval: 0.25
+    animDuration: 0
   - moveName: Attack 2
     energyCost: 3
     damage: 20
@@ -9463,6 +9556,12 @@ MonoBehaviour:
     effectDuration: 0
     description: 
     hits: 1
+    approach: 0
+    approachDistance: 1.5
+    animTrigger: 
+    hitDelay: 0.5
+    hitInterval: 0.25
+    animDuration: 0
   healThreshold: 0.6
   protectThreshold: 0.4
   protector: {fileID: 0}

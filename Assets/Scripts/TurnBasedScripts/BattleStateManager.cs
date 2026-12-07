@@ -60,6 +60,7 @@ public class BattleStateMachine : MonoBehaviour
     private readonly Dictionary<GameObject, CombatantHUD> enemyHudFor = new Dictionary<GameObject, CombatantHUD>();
     private readonly Dictionary<string, int> nameCounts = new Dictionary<string, int>();
     private int enemySpawnCount = 0;
+    public Transform soloSpawnPoint;   // where the boss fight spawns its enemy
 
     void Start()
     {
@@ -74,16 +75,14 @@ public class BattleStateMachine : MonoBehaviour
         BindPlayerHuds();
 
         GameObject mainEnemy = null;
-        EnemyIdentity.EnemyStage stage = EnemyIdentity.EnemyStage.Stage1;
 
         GameManager gm = GameManager.Instance;
         if (gm != null && gm.hasPendingEnemy)
         {
             // the overworld enemy that touched the player
-            stage = gm.pendingEnemyStage;
-            mainEnemy = FindEnemyPrefab(gm.pendingEnemyRole, stage);
+            mainEnemy = FindEnemyPrefab(gm.pendingEnemyRole);
             if (mainEnemy == null)
-                Debug.LogWarning("No battle prefab in the roster for " + gm.pendingEnemyRole + " " + stage);
+                Debug.LogWarning("No battle prefab in the roster for " + gm.pendingEnemyRole);
         }
         else
         {
@@ -92,7 +91,7 @@ public class BattleStateMachine : MonoBehaviour
 
         if (mainEnemy != null && enemySpawnPoints.Length > 0)
         {
-            SpawnEncounter(mainEnemy, stage);
+            SpawnEncounter(mainEnemy);
         }
         else
         {
@@ -140,33 +139,22 @@ public class BattleStateMachine : MonoBehaviour
 
     // encounter spawning
 
-    GameObject FindEnemyPrefab(EnemyIdentity.EnemyRole role, EnemyIdentity.EnemyStage stage)
+    GameObject FindEnemyPrefab(EnemyIdentity.EnemyRole role)
     {
-        GameObject sameRole = null;
         foreach (EnemyPrefabEntry e in enemyRoster)
-        {
-            if (e.role != role || e.prefab == null) continue;
-            if (e.stage == stage) return e.prefab;
-            if (sameRole == null) sameRole = e.prefab;
-        }
-        return sameRole;
+            if (e.role == role && e.prefab != null) return e.prefab;
+        return null;
     }
 
-    // random extras: pick a random ROLE first, then that role's prefab at the matching stage.
-    GameObject PickRandomExtra(EnemyIdentity.EnemyStage stage)
+    // random extras come from every roster entry marked In Random Pool
+    GameObject PickRandomExtra()
     {
         List<EnemyPrefabEntry> pool = enemyRoster.Where(e => e.inRandomPool && e.prefab != null).ToList();
         if (pool.Count == 0) return null;
-
-        List<EnemyIdentity.EnemyRole> roles = pool.Select(e => e.role).Distinct().ToList();
-        EnemyIdentity.EnemyRole role = roles[UnityEngine.Random.Range(0, roles.Count)];
-
-        List<EnemyPrefabEntry> ofRole = pool.Where(e => e.role == role).ToList();
-        EnemyPrefabEntry exact = ofRole.FirstOrDefault(e => e.stage == stage);
-        return (exact != null ? exact : ofRole[0]).prefab;
+        return pool[UnityEngine.Random.Range(0, pool.Count)].prefab;
     }
 
-    void SpawnEncounter(GameObject mainPrefab, EnemyIdentity.EnemyStage stage)
+    void SpawnEncounter(GameObject mainPrefab)
     {
         // hide any enemies placed in the scene so only the spawned ones fight
         foreach (GameObject placed in GameObject.FindGameObjectsWithTag("Enemy"))
@@ -177,11 +165,11 @@ public class BattleStateMachine : MonoBehaviour
         int total = solo ? 1 : UnityEngine.Random.Range(minEnemies, maxEnemies + 1);
         total = Mathf.Clamp(total, 1, enemySpawnPoints.Length);
 
-        SpawnEnemyInSlot(mainPrefab, 0); // guaranteed: the enemy that hit you
+        SpawnEnemyInSlot(mainPrefab, 0, solo ? soloSpawnPoint : null); // guaranteed: the enemy that hit you
 
         for (int slot = 1; slot < total; slot++)
         {
-            GameObject extra = PickRandomExtra(stage);
+            GameObject extra = PickRandomExtra();
             if (extra == null) break;
             SpawnEnemyInSlot(extra, slot);
         }
@@ -189,9 +177,9 @@ public class BattleStateMachine : MonoBehaviour
         Debug.Log("Fighting " + EnemyInBattle.Count + " enemies");
     }
 
-    GameObject SpawnEnemyInSlot(GameObject prefab, int slot)
+    GameObject SpawnEnemyInSlot(GameObject prefab, int slot, Transform overridePoint = null)
     {
-        Transform point = enemySpawnPoints[slot];
+        Transform point = overridePoint != null ? overridePoint : enemySpawnPoints[slot];
         GameObject enemy = Instantiate(prefab, point.position, point.rotation);
 
         // a prefab saved with its root switched off would spawn invisible and never run Start

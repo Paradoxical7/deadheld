@@ -29,7 +29,13 @@ public class RewardCard : MonoBehaviour
         if (titleText != null) titleText.text = option.title;
         if (descriptionText != null) descriptionText.text = option.description;
         if (rarityText != null) rarityText.text = option.rarity.ToString();
-        if (iconImage != null) { iconImage.sprite = option.icon; iconImage.enabled = option.icon != null; }
+        if (iconImage != null)
+        {
+            Sprite art = option.GetIcon();
+            iconImage.sprite = art;
+            iconImage.preserveAspect = true;
+            iconImage.enabled = art != null;
+        }
 
         ApplyFrame(option.rarity);
 

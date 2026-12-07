@@ -4,8 +4,7 @@ using UnityEngine;
 public class EnemyPrefabEntry
 {
     public EnemyIdentity.EnemyRole role;
-    public EnemyIdentity.EnemyStage stage;
-    public GameObject prefab;   // turn based version of the enemy
-    public bool inRandomPool = true;    // determines if enemy can show up as a random extra
-    public bool soloEncounter; // boss fight: no random extras
+    public GameObject prefab;           // the turn-based version of this enemy
+    public bool inRandomPool = true;    // can it show up as a random extra?
+    public bool soloEncounter;          // boss fights: no random extras
 }

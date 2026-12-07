@@ -10,4 +10,5 @@ public class WeaponData : ScriptableObject
     [TextArea] public string description;
     public WeaponPassive passive = WeaponPassive.None;
     public List<PlayerMove> moves = new List<PlayerMove>();
+    public Sprite icon;
 }
