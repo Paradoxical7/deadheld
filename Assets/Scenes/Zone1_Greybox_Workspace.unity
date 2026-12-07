@@ -11940,7 +11940,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.03434271, y: 0.041198775}
   m_AnchorMax: {x: 0.97638345, y: 0.3582273}
-  m_AnchoredPosition: {x: -1.4118652, y: 2.2879944}
+  m_AnchoredPosition: {x: -1.4118652, y: 2.2879639}
   m_SizeDelta: {x: 1.1760254, y: -2.755005}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &531713982
@@ -13558,7 +13558,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7570777994517340785, guid: 97a0b8cd2697b4fc3a014a4a940dc1f2, type: 3}
       propertyPath: unlockFlag
-      value: 5
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 7570777994517340785, guid: 97a0b8cd2697b4fc3a014a4a940dc1f2, type: 3}
       propertyPath: requiresUnlock
@@ -13612,7 +13612,7 @@ MonoBehaviour:
   showDistance: 3
   height: 2.8
   preHubText: SEALED
-  lockdownText: SEALED - SECURITY LOCKDOWN
+  lockdownText: SEALED - GET ACCESS FROM THE LAB
   keypadText: 'Crew ID required - see Security records.
 
     E - KEYPAD'
