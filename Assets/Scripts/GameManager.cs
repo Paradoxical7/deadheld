@@ -232,7 +232,9 @@ public class GameManager : MonoBehaviour
         Time.timeScale = 1f;
 
         // Fresh run: drop this GameManager so the one in the level scene starts clean
-        // (parasite off, full HP, puzzles and enemies reset).
+        // (parasite off, full HP, puzzles and enemies reset), and clear the static battle progress
+        // (stat bonuses, items, weapons) so none of it carries into the next run.
+        PlayerProgress.ResetAll();
         Instance = null;
         SceneManager.LoadScene(mainMenuScene);
         Destroy(gameObject);

@@ -21,6 +21,8 @@ public class MainMenu : MonoBehaviour
     {
         // a GameManager left over from an earlier run would carry its HP/stamina into the new game
         if (GameManager.Instance != null) GameManager.Instance.ResetPlayerStats();
+        // ...and so would last run's stat bonuses, items and weapons
+        PlayerProgress.ResetAll();
         SceneManager.LoadScene(gameScene);
     }
 
