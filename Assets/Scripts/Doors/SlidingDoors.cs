@@ -22,7 +22,12 @@ public class SlidingDoors : MonoBehaviour
     [Tooltip("Which GameManager flag unlocks this door.")]
     [SerializeField] private UnlockFlag unlockFlag = UnlockFlag.RoomOneDoor;
 
-    public enum UnlockFlag { RoomOneDoor, MainHub }
+    // New values go at the end: scenes store this as a number.
+    //   LabKeypad  - the Lab's doors: Simon's crew ID at any of their keypads (or the Lab enemy beaten)
+    //   LabSealed  - sealed until the Lab enemy is beaten (currently unused)
+    //   Lockdown   - open until the hub is unlocked, then sealed until the Lab enemy is beaten
+    //   Sealed     - open until the hub is unlocked, then sealed for good (for now)
+    public enum UnlockFlag { RoomOneDoor, MainHub, LabKeypad, LabSealed, Lockdown, Sealed }
 
     private Vector3 leftClosed;
     private Vector3 rightClosed;
@@ -46,7 +51,15 @@ public class SlidingDoors : MonoBehaviour
     {
         var gm = GameManager.Instance;
         if (gm == null) return false;
-        return unlockFlag == UnlockFlag.MainHub ? gm.hubUnlocked : gm.doorUnlocked;
+        switch (unlockFlag)
+        {
+            case UnlockFlag.MainHub: return gm.hubUnlocked;
+            case UnlockFlag.LabKeypad: return gm.labDoorUnlocked || gm.labEnemyDefeated;
+            case UnlockFlag.LabSealed: return gm.labEnemyDefeated;
+            case UnlockFlag.Lockdown: return !gm.hubUnlocked || gm.labEnemyDefeated;
+            case UnlockFlag.Sealed: return !gm.hubUnlocked;
+            default: return gm.doorUnlocked;
+        }
     }
 
     private void Start()
@@ -73,7 +86,7 @@ public class SlidingDoors : MonoBehaviour
             if (kb != null && kb.f8Key.wasPressedThisFrame && GameManager.Instance != null)
             {
                 if (unlockFlag == UnlockFlag.MainHub) GameManager.Instance.hubUnlocked = true;
-                else GameManager.Instance.doorUnlocked = true;
+                else if (unlockFlag == UnlockFlag.RoomOneDoor) GameManager.Instance.doorUnlocked = true;
             }
         }
 

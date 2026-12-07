@@ -17,6 +17,8 @@ public class EnemyAI : MonoBehaviour
     public float unfreezeGrace=1.5f;
     private TankController tank;          // cached reference to the player tank, so we can check if it's frozen
     public float leashRange = 15f;       // how far from its post it will chase before giving up
+    [Tooltip("The Lab enemy: ignores the player (no chase, no combat) until the Lab doors are unlocked.")]
+    public bool waitsForLabAccess = false;
     private Vector3 homePos;             // where it started / the area it guards
 
     private enum State { Patrol, Chase }   // the two behaviors
@@ -54,6 +56,13 @@ public class EnemyAI : MonoBehaviour
             return;
         }
         
+        // Behind the Lab's locked doors it just patrols, whatever it sees or touches through the walls
+        if (waitsForLabAccess && !LabOpen())
+        {
+            ReturnOrPatrol();
+            return;
+        }
+
         // count down the post-spawn grace window
         if (graceTimer > 0f) graceTimer -= Time.deltaTime;
 
@@ -67,7 +76,7 @@ public class EnemyAI : MonoBehaviour
 
         // proximity trigger: touching the enemy starts combat even if it can't "see" you
         float distToPlayer = Vector3.Distance(transform.position, sight.player.position);
-        if (distToPlayer <= catchDistance && !combatStarted && graceTimer <= 0f)
+        if (distToPlayer <= catchDistance && !combatStarted && graceTimer <= 0f && ClearPathToPlayer())
         {
             StartCombat();
             return;
@@ -121,10 +130,36 @@ public class EnemyAI : MonoBehaviour
         agent.SetDestination(sight.player.position);  // walk straight at the player
 
         float dist = Vector3.Distance(transform.position, sight.player.position);
-        if (dist <= catchDistance && !combatStarted && graceTimer <= 0f)
+        if (dist <= catchDistance && !combatStarted && graceTimer <= 0f && ClearPathToPlayer())
         {
             StartCombat();
         }
+    }
+
+    bool LabOpen()
+    {
+        var gm = GameManager.Instance;
+        return gm != null && (gm.labDoorUnlocked || gm.labEnemyDefeated);
+    }
+
+    // True when nothing solid (a wall, a closed door) is between this enemy and the player,
+    // so being close on the other side of a wall never starts a fight.
+    bool ClearPathToPlayer()
+    {
+        Vector3 from = transform.position;
+        Vector3 to = sight.player.position + Vector3.up * 1f;   // the player's pivot is at his feet
+        Vector3 dir = to - from;
+        float len = dir.magnitude;
+        if (len < 0.01f) return true;
+
+        var hits = Physics.RaycastAll(from, dir / len, len, ~0, QueryTriggerInteraction.Ignore);
+        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+        foreach (var hit in hits)
+        {
+            if (hit.collider.transform.IsChildOf(transform)) continue;                      // our own body
+            return hit.collider.GetComponentInParent<TankController>() != null;             // first thing hit must be him
+        }
+        return true;   // nothing in between
     }
 
     void StartCombat()

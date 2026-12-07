@@ -25,6 +25,16 @@ public class GameManager : MonoBehaviour
     [Header("Zone 1 progress")]
     public bool hubUnlocked = false;              // set by the guide NPC; opens the Main Hub doors
     public bool hasZoneMap = false;               // player can view the Zone 1 map (M)
+    public bool labDoorUnlocked = false;          // Simon's crew ID was accepted at a Lab door keypad
+    public bool labEnemyDefeated = false;         // the Lab enemy was beaten: the security lockdown lifts
+    public const string LabDoorCode = "29147";    // Simon Hale's crew ID, on the Security roster
+    public const string LabEnemyId = "Lab_Enemy"; // EnemyID.id of the enemy guarding the Lab
+    public const string CrewEnemyId = "Crew_Enemy";   // EnemyID.id of the optional Crew Quarters enemy
+    public float crewBonusMaxHP = 40f;                // permanent boost for beating it (once per run)
+    public float crewBonusCrit = 10f;
+    public int minervaSaves = 0;                  // battles lost that Minerva pulled Simon back from
+    public const int MaxMinervaSaves = 4;         // the next loss after this many is a real game over
+    private bool rescuePending;                   // a lost battle is reloading Zone 1 for a Minerva rescue
 
     private HashSet<string> storyFlags=new HashSet<string>();   // names for dialogue.json "needs"/"sets"
 
@@ -52,11 +62,11 @@ public class GameManager : MonoBehaviour
 
     [Header("Parasite meter (granted by the guide NPC)")]
     public bool parasiteActive = false;
-    public float parasiteMax = 900f;              // seconds of life when full (15 min)
-    public float parasiteCurrent = 900f;
+    public float parasiteMax = 1800f;             // seconds of life when full (30 min)
+    public float parasiteCurrent = 1800f;
     public float parasiteDrainPerSecond = 1f;     // 1 = the meter counts down in real seconds
-    // Lowest the meter goes before the reveal: 70%, so GetStage(line 106) stays "G" until then
-    public float parasiteRevealFloor=630f;
+    // Lowest the meter goes before the reveal: 70% of parasiteMax, so GetStage stays "G" until then
+    public float parasiteRevealFloor=1260f;
     public float parasiteRestorePerKill = 120f;   // time bought back per fight won
     public string battleSceneName = "TurnBasedScene";   // the meter is paused while this scene is active
     public string mainMenuScene = "MainMenu";
@@ -120,6 +130,35 @@ public class GameManager : MonoBehaviour
         currentHP = maxHP;
         currentEnergy = maxEnergy;
         sprintExhausted = false;
+        minervaSaves = 0;
+    }
+
+    // Called by BattleOutcome when Simon loses a fight. Minerva rescues him the first MaxMinervaSaves times
+    // (fade out, back to Zone 1 beside her); after that it's a real game over. Returns true when it took over.
+    public bool HandleBattleLoss()
+    {
+        if (dying) return true;
+        if (minervaSaves >= MaxMinervaSaves)
+        {
+            Debug.Log("GameManager: battle lost with no rescues left - game over");
+            StartCoroutine(GameOver("no one came for you this time"));
+            return true;
+        }
+        minervaSaves++;
+        Debug.Log("GameManager: battle lost - Minerva rescue " + minervaSaves + "/" + MaxMinervaSaves);
+        string back = !string.IsNullOrEmpty(returnScene) ? returnScene : "Room_01";
+        Rescue().FadeOutThenLoad(() =>
+        {
+            rescuePending = true;
+            SceneManager.LoadScene(back);
+        });
+        return true;
+    }
+
+    private MinervaRescue Rescue()
+    {
+        var r = GetComponent<MinervaRescue>();
+        return r != null ? r : gameObject.AddComponent<MinervaRescue>();
     }
 
     // called by the battle scene when a fight ends
@@ -182,23 +221,30 @@ public class GameManager : MonoBehaviour
 
     private System.Collections.IEnumerator ParasiteDeath()
     {
-        dying = true;
         Debug.Log("GameManager: parasite meter hit zero - the player is dead");
+        return GameOver("the parasite took over");
+    }
 
-        ShowDeathScreen();
+    // The real game over: the "THEY GOT YOU" card, then back to the main menu with a fresh GameManager.
+    private System.Collections.IEnumerator GameOver(string subtitle)
+    {
+        dying = true;
+        ShowDeathScreen(subtitle);
         Time.timeScale = 0f;
         yield return new WaitForSecondsRealtime(deathScreenSeconds);
         Time.timeScale = 1f;
 
         // Fresh run: drop this GameManager so the one in the level scene starts clean
-        // (parasite off, full HP, puzzles and enemies reset).
+        // (parasite off, full HP, puzzles and enemies reset), and clear the static battle progress
+        // (stat bonuses, items, weapons) so none of it carries into the next run.
+        PlayerProgress.ResetAll();
         Instance = null;
         SceneManager.LoadScene(mainMenuScene);
         Destroy(gameObject);
     }
 
     // A plain "they got you" card; it lives under this object, so it goes when the GameManager does.
-    private void ShowDeathScreen()
+    private void ShowDeathScreen(string subtitle)
     {
         var canvasGO = new GameObject("ParasiteDeathScreen", typeof(RectTransform), typeof(Canvas), typeof(UnityEngine.UI.CanvasScaler));
         canvasGO.transform.SetParent(transform, false);
@@ -219,7 +265,7 @@ public class GameManager : MonoBehaviour
         bg.GetComponent<UnityEngine.UI.Image>().color = new Color(0.02f, 0f, 0f, 0.96f);
 
         DeathText(canvasGO.transform, "THEY GOT YOU", 110f, new Color(0.75f, 0.08f, 0.06f), 40f);
-        DeathText(canvasGO.transform, "the parasite took over", 32f, new Color(0.55f, 0.55f, 0.55f), -60f);
+        DeathText(canvasGO.transform, subtitle, 32f, new Color(0.55f, 0.55f, 0.55f), -60f);
     }
 
     private static void DeathText(Transform parent, string text, float size, Color color, float y)
@@ -243,6 +289,16 @@ public class GameManager : MonoBehaviour
     // after returning from a battle, drop the player back where they were
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        // A lost battle: MinervaRescue puts him next to her behind the black screen once the scene has started
+        // (or back at the fight spot if she can't be found), instead of the usual return below.
+        if (rescuePending && (string.IsNullOrEmpty(returnScene) || scene.name == returnScene))
+        {
+            rescuePending = false;
+            Vector3 fallback = returnPosition;
+            hasReturnPoint = false;
+            Rescue().Begin(fallback, minervaSaves >= MaxMinervaSaves ? "R2" : "R1");
+            return;
+        }
         if (!hasReturnPoint) return;
         if (!string.IsNullOrEmpty(returnScene) && scene.name != returnScene) return;
 
@@ -282,8 +338,35 @@ public class GameManager : MonoBehaviour
         if (parasiteActive)
             parasiteCurrent = Mathf.Min(parasiteMax, parasiteCurrent + parasiteRestorePerKill);
 
-        if (!string.IsNullOrEmpty(id))
-            defeatedEnemies.Add(id);
+        bool firstTime = !string.IsNullOrEmpty(id) && defeatedEnemies.Add(id);
+
+        // Only the Lab enemy lifts the lockdown on the sealed room doors.
+        if (id == LabEnemyId && !labEnemyDefeated)
+        {
+            labEnemyDefeated = true;
+            Debug.Log("GameManager: Lab enemy defeated - security lockdown lifted");
+        }
+        // The optional Crew Quarters enemy: a one-time permanent boost, on top of the normal reward pick.
+        else if (id == CrewEnemyId && firstTime)
+        {
+            ApplyCrewBoost();
+        }
+    }
+
+    // Same as the reward screen's Health / Crit boosts. Runs while the battle scene is still up, so the
+    // live battle HP is raised too; otherwise the win's HP save would clamp the extra current HP away.
+    private void ApplyCrewBoost()
+    {
+        maxHP += crewBonusMaxHP;
+        currentHP += crewBonusMaxHP;
+        foreach (PlayerState ps in FindObjectsByType<PlayerState>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            ps.player.baseHP += crewBonusMaxHP;
+            ps.player.currentHP += crewBonusMaxHP;
+        }
+        PlayerProgress.bonusCrit += crewBonusCrit;
+        Debug.Log($"GameManager: Crew enemy defeated - +{crewBonusMaxHP} max HP (now {maxHP}), " +
+                  $"+{crewBonusCrit}% crit (now {PlayerProgress.Crit}%)");
     }
 
     public bool IsEnemyDefeated(string id)
@@ -302,6 +385,15 @@ public class GameManager : MonoBehaviour
         hubUnlocked = true;
         hasZoneMap = true;
         Debug.Log("GameManager: Main Hub unlocked, Zone 1 map given");
+    }
+
+    // The Lab door keypads: Simon's crew ID opens every Lab door.
+    public bool TryUnlockLabDoor(string entered)
+    {
+        if (entered != LabDoorCode) return false;
+        labDoorUnlocked = true;
+        Debug.Log("GameManager: crew ID accepted - Lab door unlocked");
+        return true;
     }
 
     public bool TryUnlockDoor(string entered)
