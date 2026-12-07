@@ -18,7 +18,13 @@ public class BattleEnemyLook : MonoBehaviour
         nextCheck = Time.unscaledTime + checkInterval;
 
         foreach (var enemy in GameObject.FindGameObjectsWithTag("Enemy"))
+        {
+            // enemies that have a real model (see EnemyModelSwap) keep the model's own textured materials
+            EnemyIdentity id = enemy.GetComponentInChildren<EnemyIdentity>(true);
+            if (id != null && id.modelInstance != null) continue;
+
             foreach (var r in enemy.GetComponentsInChildren<Renderer>())
                 if (r.sharedMaterial != enemyMaterial) r.sharedMaterial = enemyMaterial;
+        }
     }
 }

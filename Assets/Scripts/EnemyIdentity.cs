@@ -8,8 +8,7 @@ public class EnemyIdentity : MonoBehaviour
     {
         Guard,
         Medic,
-        Engineer,
-        Boss
+        Engineer
     }
 
     public enum EnemyStage
@@ -23,12 +22,23 @@ public class EnemyIdentity : MonoBehaviour
     public EnemyRole role = EnemyRole.Guard;
     public EnemyStage stage = EnemyStage.Stage1;
 
+    [Header("Model")]
+    [Tooltip("Extra turn in degrees, if a model faces the wrong way")]
+    public float modelYaw = 0f;
+    [HideInInspector] public GameObject modelInstance;   // the role/stage model spawned under this enemy (null = capsule)
+
     private Renderer _renderer;
+
+    void Awake()
+    {
+        // swap the placeholder capsule for the model that matches role + stage (no catalog or model = keep the capsule)
+        modelInstance = EnemyModelSwap.Apply(this);
+    }
 
     void Start()
     {
         _renderer = GetComponent<Renderer>();
-        SetColor();
+        if (modelInstance == null) SetColor();   // capsule enemies keep their placeholder tint
     }
 
     // Update is called once per frame
@@ -51,9 +61,6 @@ public class EnemyIdentity : MonoBehaviour
             case EnemyRole.Engineer:
                 baseColor = Color.red;
                 break;
-            case EnemyRole.Boss:
-                baseColor = new Color(0.55f, 0.1f, 0.7f);
-                break;
             default:
                 baseColor = Color.white;
                 break;
@@ -68,6 +75,7 @@ public class EnemyIdentity : MonoBehaviour
             baseColor = baseColor * 0.4f;
         }
 
-        _renderer.material.color = baseColor;
+        // the real models keep their renderers on child objects, so there is nothing to tint on the root
+        if (_renderer != null) _renderer.material.color = baseColor;
     }
 }
