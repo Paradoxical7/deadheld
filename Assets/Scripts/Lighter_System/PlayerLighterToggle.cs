@@ -10,6 +10,10 @@ public class PlayerLighterToggle : MonoBehaviour
     [SerializeField] private GameObject lighter;
     [SerializeField] private TMP_Text lighterMessage;
 
+
+    [Header("Audio")]
+    [SerializeField] private AudioSource lighterAudio;
+
     private bool hasLighter = false;
     private bool showPickupMessage = false;
     private int pickupFrame = -1;
@@ -53,6 +57,12 @@ public class PlayerLighterToggle : MonoBehaviour
         if (hasLighter && fPressed && lighter != null)
         {
             lighter.SetActive(!lighter.activeSelf);
+
+            if (lighter.activeSelf && lighterAudio != null &&
+                lighterAudio.isActiveAndEnabled)
+            {
+                lighterAudio.Play();
+            }
         }
     }
 
