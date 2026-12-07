@@ -71,6 +71,12 @@ MonoBehaviour:
     effectDuration: 0
     description: 
     hits: 1
+    approach: 0
+    approachDistance: 1.5
+    animTrigger: 
+    hitDelay: 0.5
+    hitInterval: 0.25
+    animDuration: 0
   - moveName: Protect
     energyCost: 3
     damage: 0
@@ -84,6 +90,12 @@ MonoBehaviour:
     effectDuration: 0
     description: 
     hits: 1
+    approach: 0
+    approachDistance: 1.5
+    animTrigger: 
+    hitDelay: 0.5
+    hitInterval: 0.25
+    animDuration: 0
   - moveName: Brace
     energyCost: 1
     damage: 0
@@ -97,6 +109,12 @@ MonoBehaviour:
     effectDuration: 2
     description: 
     hits: 1
+    approach: 0
+    approachDistance: 1.5
+    animTrigger: 
+    hitDelay: 0.5
+    hitInterval: 0.25
+    animDuration: 0
   healThreshold: 0.6
   protectThreshold: 0.7
   protector: {fileID: 0}
@@ -262,7 +280,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyIdentity
   role: 0
-  stage: 0
+  applyColor: 1
 --- !u!1 &8049274023275651502
 GameObject:
   m_ObjectHideFlags: 0
@@ -308,7 +326,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 33707f5f9cde4524c958129b46e31af9, type: 3}
   m_PlayOnAwake: 1
-  m_Volume: 0.3
+  m_Volume: 0.2
   m_Pitch: 1
   Loop: 1
   Mute: 0
