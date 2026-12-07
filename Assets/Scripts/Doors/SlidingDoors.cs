@@ -13,6 +13,9 @@ public class SlidingDoors : MonoBehaviour
     [SerializeField] private float slideSpeed = 2f;
     [SerializeField] private float closingDelay = 1.5f;
 
+    [Header("Audio")]
+    [SerializeField] private AudioSource doorAudio;
+
     [Header("Keypad")]
     [SerializeField] private bool requiresUnlock = false;
     [SerializeField] private bool openByProximity = true;
@@ -30,6 +33,7 @@ public class SlidingDoors : MonoBehaviour
     private float lastOccupiedTime;
     private bool heldOpen;
     private bool sawPlayer;
+    private bool wasOpen = false;
     public bool IsOpen => heldOpen;
     public bool IsUnlocked => Unlocked;
 
@@ -79,8 +83,6 @@ public class SlidingDoors : MonoBehaviour
         if (nearby.Count > 0)
             lastOccupiedTime = Time.time;
 
-
-
         if (nearby.Count > 0) sawPlayer = true;
         else if (heldOpen && sawPlayer
                  && Time.time - lastOccupiedTime > closingDelay)
@@ -89,10 +91,17 @@ public class SlidingDoors : MonoBehaviour
             sawPlayer = false;
         }
 
-
         bool wantsOpen = heldOpen || (openByProximity && (nearby.Count > 0 ||
             Time.time - lastOccupiedTime < closingDelay));
         bool shouldOpen = Unlocked && wantsOpen;
+
+        if (shouldOpen && !wasOpen)
+        {
+            if (doorAudio != null && doorAudio.isActiveAndEnabled)
+                doorAudio.Play();
+        }
+
+        wasOpen = shouldOpen;
 
         if (leftDoor != null)
             leftDoor.localPosition = Vector3.MoveTowards(

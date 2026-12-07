@@ -14,6 +14,10 @@ public class TankController : MonoBehaviour{
 
     [SerializeField] private Animator animator;
 
+    [Header("Audio")]
+    [SerializeField] private AudioSource exhaustionAudio;
+    [SerializeField] private AudioSource sprintAudio;
+
     private Rigidbody rb;
     private float turnInput;
     private float moveInput;
@@ -46,6 +50,31 @@ public class TankController : MonoBehaviour{
     {
         ReadInput();
         UpdateAnimator();
+        UpdateSprintAudio();
+    }
+
+    private void UpdateSprintAudio()
+    {
+        if (sprintAudio == null || !sprintAudio.isActiveAndEnabled)
+            return;
+
+        if (runHeld && 
+            (GameManager.Instance == null || GameManager.Instance.currentEnergy > 0f))
+        {
+            if (!sprintAudio.isPlaying)
+                sprintAudio.Play();
+        }
+        else
+        {
+            if (sprintAudio.isPlaying)
+                sprintAudio.Stop();
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (sprintAudio != null)
+            sprintAudio.Stop();
     }
 
     // resize the sams capsule collider so his feet stay on the ground
@@ -90,9 +119,24 @@ public class TankController : MonoBehaviour{
         // sprint only while moving forward, and only while there's stamina (GameManager owns it)
         // a crouched player never asks to sprint, so no energy is spent
         bool wantsSprint = (kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed) && moveInput > 0f && !isCrouching;
-            runHeld = GameManager.Instance != null        
-        ? GameManager.Instance.TickSprint(wantsSprint, Time.deltaTime)
-        : wantsSprint;
+        if (GameManager.Instance != null)
+        {
+            float previousEnergy = GameManager.Instance.currentEnergy;
+
+            runHeld = GameManager.Instance.TickSprint(
+                wantsSprint, Time.deltaTime
+            );
+
+            if (previousEnergy > 0f && GameManager.Instance.currentEnergy <= 0f)
+            {
+                if (exhaustionAudio != null && exhaustionAudio.isActiveAndEnabled)
+                    exhaustionAudio.Play();
+            }
+        }
+        else
+        {
+            runHeld = wantsSprint;
+        }
     }
 
     private void FixedUpdate()

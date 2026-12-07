@@ -127,7 +127,7 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
---- !u!1 &3603649868674155178
+--- !u!1 &1027913871549863483
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -135,22 +135,22 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 912203049220121775}
-  - component: {fileID: 3918686750027123724}
+  - component: {fileID: 1032959080602041378}
+  - component: {fileID: 5074155806750748940}
   m_Layer: 0
-  m_Name: Audio
+  m_Name: AudioLight
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
---- !u!4 &912203049220121775
+  m_IsActive: 1
+--- !u!4 &1032959080602041378
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3603649868674155178}
+  m_GameObject: {fileID: 1027913871549863483}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -159,20 +159,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 770865316935039730}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!82 &3918686750027123724
+--- !u!82 &5074155806750748940
 AudioSource:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3603649868674155178}
+  m_GameObject: {fileID: 1027913871549863483}
   m_Enabled: 1
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 2df7464b5bb694d4cb2741d1f68ad2a0, type: 3}
+  m_Resource: {fileID: 8300000, guid: a37f44cbf8c2a7443a3c361efa2f233a, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 0.01
+  m_Volume: 0.1
   m_Pitch: 1
   Loop: 0
   Mute: 0
@@ -180,8 +180,8 @@ AudioSource:
   SpatializePostEffects: 0
   Priority: 128
   DopplerLevel: 0
-  MinDistance: 0
-  MaxDistance: 3
+  MinDistance: 2
+  MaxDistance: 8
   Pan2D: 0
   rolloffMode: 1
   BypassEffects: 0
@@ -246,7 +246,7 @@ AudioSource:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 0
+      value: 1
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -513,7 +513,7 @@ Transform:
   - {fileID: 3414300894440666342}
   - {fileID: 7200378079595701155}
   - {fileID: 2975681826880749984}
-  - {fileID: 912203049220121775}
+  - {fileID: 1032959080602041378}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &7533561829205127367
@@ -530,7 +530,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EmergencyLightFlicker
   emergencyLight: {fileID: 6132069298575561985}
   emissiveRenderer: {fileID: 3929236522497874948}
-  lightAudio: {fileID: 3918686750027123724}
+  lightAudio: {fileID: 5074155806750748940}
   minWaitTime: 1
   maxWaitTime: 5
   minFlickerSpeed: 0.1
