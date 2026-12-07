@@ -1289,7 +1289,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 79d670e91ed7bb140afc7cb35c1672e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BattleOutcome
-  rewards: {fileID: 0}
+  rewards: {fileID: 1172997000}
   winDelay: 1
 --- !u!4 &310607590
 Transform:
@@ -1360,7 +1360,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BattleBanner
   label: {fileID: 608872065}
   fadeTime: 0.15
-  holdTime: 0.9
+  holdTime: 0.5
 --- !u!225 &315014870
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -1942,7 +1942,7 @@ MonoBehaviour:
   currentState: 0
   selector: {fileID: 244922183}
   enemyToAttack: {fileID: 0}
-  weapon: {fileID: 11400000, guid: debfa744bf6bb8c4b88758f70166b790, type: 2}
+  weapon: {fileID: 11400000, guid: 1722cb9a9dc7c7e47b3f9339854541f5, type: 2}
   focusExtraEnergy: 1
   focusDamageIncrease: 0.15
   guardDamageReduction: 0.5
@@ -8265,7 +8265,7 @@ MonoBehaviour:
   moveSelectPanel: {fileID: 939335364}
   itemPanel: {fileID: 2028816349}
   itemListParent: {fileID: 1915963244}
-  itemSlotPrefab: {fileID: 0}
+  itemSlotPrefab: {fileID: 5846359228972191935, guid: a2aa28bab15a0fb4daad4e5d80ed8fc1, type: 3}
   itemDescriptionText: {fileID: 1270012692}
   noItemsText: {fileID: 827528026}
   backButton: {fileID: 1315005078}
@@ -8296,22 +8296,18 @@ MonoBehaviour:
   maxEnemies: 4
   enemyRoster:
   - role: 2
-    stage: 0
     prefab: {fileID: 5174704887512687192, guid: a229f522b366c5045bb7b90ab5b7a01c, type: 3}
     inRandomPool: 1
     soloEncounter: 0
   - role: 1
-    stage: 0
     prefab: {fileID: 4295359177494440511, guid: 2591914e207383c4ea71cec795a9e83e, type: 3}
     inRandomPool: 1
     soloEncounter: 0
   - role: 0
-    stage: 0
     prefab: {fileID: 1388938893773664036, guid: 91440a1feadd1e448bc0948bfa9aa138, type: 3}
     inRandomPool: 1
     soloEncounter: 0
   - role: 3
-    stage: 0
     prefab: {fileID: 4295359177494440511, guid: d1ba534e813df9446b46512fa3766d99, type: 3}
     inRandomPool: 0
     soloEncounter: 1
