@@ -34,6 +34,17 @@ public class PlayerState : MonoBehaviour
 
     private Animator animator;
 
+    [Header("Combat Audio")]
+    public AudioSource playerAudio;
+    public AudioClip attackSound;
+    public AudioClip hurtSound;
+
+    [Range(0f, 1f)]
+    public float attackVolume = 1f;
+
+    [Range(0f, 1f)]
+    public float hurtVolume = 1f;
+
     void Start()
     {
         animator = GetComponentInChildren<Animator>();
@@ -239,6 +250,9 @@ public class PlayerState : MonoBehaviour
 
         PlayMoveAnimation(pendingMove);
 
+        if (playerAudio != null && attackSound != null)
+        playerAudio.PlayOneShot(attackSound, attackVolume);
+
         float elapsed = pendingMove.hitDelay;
         yield return new WaitForSeconds(pendingMove.hitDelay);
 
@@ -308,6 +322,12 @@ public class PlayerState : MonoBehaviour
         float dealt = Mathf.Min(finalDamage, Mathf.Max(0f, player.currentHP));
 
         player.currentHP -= finalDamage;
+
+        if (dealt > 0f && playerAudio != null && hurtSound != null)
+        {
+            playerAudio.PlayOneShot(hurtSound, hurtVolume);
+        }
+
         Debug.Log(player.name + (wasCrit ? " took a CRITICAL hit: " : " took ") + finalDamage + " damage. HP now: " + player.currentHP);
 
         if (player.currentHP <= 0) Die();
