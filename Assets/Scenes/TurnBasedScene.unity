@@ -443,6 +443,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 968847623}
     m_Modifications:
+    - target: {fileID: 3807364625419689781, guid: 990bd94821adad746857dbc605f3aa42, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0.42359734
+      objectReference: {fileID: 0}
     - target: {fileID: 5282065272585661889, guid: 990bd94821adad746857dbc605f3aa42, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -1827,6 +1831,7 @@ GameObject:
   - component: {fileID: 399179674}
   - component: {fileID: 399179673}
   - component: {fileID: 399179677}
+  - component: {fileID: 399179678}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -1958,6 +1963,108 @@ MonoBehaviour:
   focusExtraEnergy: 1
   focusDamageIncrease: 0.15
   guardDamageReduction: 0.5
+  playerAudio: {fileID: 399179678}
+  attackSound: {fileID: 8300000, guid: 4f38cfc057803284a8ce039fd8f26215, type: 3}
+  hurtSound: {fileID: 8300000, guid: 6857c17d0b39a594298d2c0ebc09f389, type: 3}
+  attackVolume: 0.5
+  hurtVolume: 0.5
+--- !u!82 &399179678
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 399179672}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 0.5
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &416515909
 GameObject:
   m_ObjectHideFlags: 0
@@ -2361,6 +2468,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 968847623}
     m_Modifications:
+    - target: {fileID: 3807364625419689781, guid: 990bd94821adad746857dbc605f3aa42, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0.42359734
+      objectReference: {fileID: 0}
     - target: {fileID: 5282065272585661889, guid: 990bd94821adad746857dbc605f3aa42, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -3691,6 +3802,9 @@ MonoBehaviour:
   focusDamageIncrease: 0.15
   guardDamageReduction: 0.5
   justSummoned: 0
+  enemyAudio: {fileID: 0}
+  attackSound: {fileID: 0}
+  hurtSound: {fileID: 0}
 --- !u!1 &904383160
 GameObject:
   m_ObjectHideFlags: 0
@@ -3836,6 +3950,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 968847623}
     m_Modifications:
+    - target: {fileID: 3807364625419689781, guid: 990bd94821adad746857dbc605f3aa42, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0.42359734
+      objectReference: {fileID: 0}
     - target: {fileID: 5282065272585661889, guid: 990bd94821adad746857dbc605f3aa42, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -4207,6 +4325,9 @@ MonoBehaviour:
   focusDamageIncrease: 0.15
   guardDamageReduction: 0.5
   justSummoned: 0
+  enemyAudio: {fileID: 0}
+  attackSound: {fileID: 0}
+  hurtSound: {fileID: 0}
 --- !u!1 &968847622
 GameObject:
   m_ObjectHideFlags: 0
@@ -5628,6 +5749,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 968847623}
     m_Modifications:
+    - target: {fileID: 3807364625419689781, guid: 990bd94821adad746857dbc605f3aa42, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0.42359734
+      objectReference: {fileID: 0}
     - target: {fileID: 5282065272585661889, guid: 990bd94821adad746857dbc605f3aa42, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -8646,6 +8771,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 968847623}
     m_Modifications:
+    - target: {fileID: 3807364625419689781, guid: 990bd94821adad746857dbc605f3aa42, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0.42359734
+      objectReference: {fileID: 0}
     - target: {fileID: 5282065272585661889, guid: 990bd94821adad746857dbc605f3aa42, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -9306,6 +9435,9 @@ MonoBehaviour:
   focusDamageIncrease: 0.15
   guardDamageReduction: 0.5
   justSummoned: 0
+  enemyAudio: {fileID: 0}
+  attackSound: {fileID: 0}
+  hurtSound: {fileID: 0}
 --- !u!136 &2084575512
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -9571,6 +9703,9 @@ MonoBehaviour:
   focusDamageIncrease: 0.15
   guardDamageReduction: 0.5
   justSummoned: 0
+  enemyAudio: {fileID: 0}
+  attackSound: {fileID: 0}
+  hurtSound: {fileID: 0}
 --- !u!136 &2103111584
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -10048,6 +10183,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 968847623}
     m_Modifications:
+    - target: {fileID: 3807364625419689781, guid: 990bd94821adad746857dbc605f3aa42, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0.42359734
+      objectReference: {fileID: 0}
     - target: {fileID: 5282065272585661889, guid: 990bd94821adad746857dbc605f3aa42, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5

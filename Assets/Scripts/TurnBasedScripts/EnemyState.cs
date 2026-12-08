@@ -39,6 +39,11 @@ public class EnemyState : MonoBehaviour
 
     private Animator animator;
 
+    [Header("Combat Audio")]
+    public AudioSource enemyAudio;
+    public AudioClip attackSound;
+    public AudioClip hurtSound;
+
     void Start()
     {
         animator = GetComponentInChildren<Animator>(); // the boss model's Animator
@@ -468,6 +473,9 @@ public class EnemyState : MonoBehaviour
 
         PlayMoveAnimation(currentMove);
 
+        if (enemyAudio != null && attackSound != null)
+        enemyAudio.PlayOneShot(attackSound);
+
         float elapsed = currentMove.hitDelay;
         yield return new WaitForSeconds(currentMove.hitDelay);
 
@@ -529,6 +537,10 @@ public class EnemyState : MonoBehaviour
         if (statuses.Has(StatusId.Fortify)) { finalDamage *= (1f - statuses.Magnitude(StatusId.Fortify)); }
 
         enemy.currentHP -= finalDamage;
+
+        if (finalDamage > 0f && enemyAudio != null && hurtSound != null)
+        enemyAudio.PlayOneShot(hurtSound);
+        
         Debug.Log(enemy.name + (wasCrit ? " took a CRITICAL hit: " : " took ") + finalDamage + " damage. HP now: " + enemy.currentHP);
 
         if (enemy.currentHP <= 0) Die();
