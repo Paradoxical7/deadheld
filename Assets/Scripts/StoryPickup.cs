@@ -35,11 +35,17 @@ public class StoryPickup : MonoBehaviour
     // The on-screen panel and its text(reuse the dialogue panel)
     [SerializeField] private GameObject textPanel;
     [SerializeField] private TMP_Text panelText;
+    // Optional: the DialoguePlayer whose sources speak the
+    // pages (NPC_Guide's). Empty: pages stay silent
+    [SerializeField] private DialoguePlayer voice;
 
     //True while the player stands in the trigger
     private bool playerInside;
     // Pages to show (document text first, then lines)
     private List<string> pages=new List<string>();
+    // The line behind each page, same order as pages;
+    // null for document and first-time pages (no voice)
+    private List<DialogueLine> pageLines=new List<DialogueLine>();
     private int page;
     // True while the panel is open
     private bool reading;
@@ -124,14 +130,19 @@ public class StoryPickup : MonoBehaviour
 
         // Pages: the document text first, then each examine line
         pages.Clear();
+        pageLines.Clear();
         page=0;
         if(!string.IsNullOrEmpty(documentText))
+        {
             pages.Add(documentText);
+            pageLines.Add(null); // a document has no voice
+        }
         // A one-off page, only until its flag is set
         if(gm!=null && !string.IsNullOrEmpty(firstTimeText) && !string.IsNullOrEmpty(firstTimeFlag)
             && !gm.HasFlags(new[] { firstTimeFlag }))
         {
             pages.Add(firstTimeText);
+            pageLines.Add(null); // no voice for this page
             gm.SetFlags(new[] { firstTimeFlag });
         }
         // G, Y, or R right now ("G" if theres no GameManager)
@@ -165,7 +176,17 @@ public class StoryPickup : MonoBehaviour
         // Simon stands still while the player reads
         LockPlayer(true);
         textPanel.SetActive(true);
-        panelText.text=pages[0];
+        ShowPage(0);
+    }
+
+    // Puts page i on screen and speaks it, if it's a line
+    private void ShowPage(int i)
+    {
+        panelText.text=pages[i];
+        if(voice==null) return;
+        // A document page cuts off the last page's voice
+        if(pageLines[i]!=null) voice.PlayVoice(pageLines[i]);
+        else voice.StopVoice();
     }
     
     // Adds a line as a page if its flags and stage allow it
@@ -177,6 +198,7 @@ public class StoryPickup : MonoBehaviour
         if(!string.IsNullOrEmpty(line.stage)
             && line.stage!=stage) return;
         pages.Add(line.speaker+": "+line.text);
+        pageLines.Add(line); // keep pageLines in step
         // Lines set flags too, e.g. asked_for_vial
         if(gm!=null) gm.SetFlags(line.sets);
     }
@@ -184,7 +206,7 @@ public class StoryPickup : MonoBehaviour
     private void NextPage()
     {
         page++;
-        if(page<pages.Count) panelText.text=pages[page];
+        if(page<pages.Count) ShowPage(page);
         else Finish();
     }
 
@@ -193,6 +215,8 @@ public class StoryPickup : MonoBehaviour
     {
         if(reading && textPanel!=null)
             textPanel.SetActive(false);
+        // The voice ends with the panel
+        if(voice!=null) voice.StopVoice();
         // Give the controls back only if this object took them
         if(reading) LockPlayer(false);
 

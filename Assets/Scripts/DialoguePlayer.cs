@@ -20,6 +20,13 @@ public class DialoguePlayer : MonoBehaviour
     // and a default of true made NPC_Guide (which never saved this field) auto-play S1 in its panel.
     [SerializeField] private bool playOnStart=false;
 
+    // Plays each line's recording (2D, Play On Awake off)
+    [SerializeField] private AudioSource voiceSource;
+
+    // Deimos's lines play here instead. Its filters make him
+    // sound like he's on the hatch speaker.
+    [SerializeField] private AudioSource radioSource;
+
     // That sections's lines in order
     private List<DialogueLine> lines;
 
@@ -67,6 +74,7 @@ public class DialoguePlayer : MonoBehaviour
         playing=false; // keys stop advancing
         LockPlayer(false); // never leave Simon stuck
         dialogueText.gameObject.SetActive(false);
+        StopVoice(); // cut the voice with the text
     }
 
     void Update()
@@ -112,12 +120,14 @@ public class DialoguePlayer : MonoBehaviour
             index=i;
             var line=lines[i];
             dialogueText.text=line.speaker+": "+line.text;
+            PlayVoice(line); // speak it too, if recorded
             GameManager.Instance.SetFlags(line.sets);
             return;
         }
 
         // Nothing playable left: the conversation is over.
         if(panel!=null) panel.SetActive(false); // hide box
+        StopVoice(); // the last line's voice ends too
         index=lines.Count;
         playing=false; // keys stop advancing
         LockPlayer(false); // Simon can walk again
@@ -137,6 +147,34 @@ public class DialoguePlayer : MonoBehaviour
         if(rb!=null) rb.linearVelocity=Vector3.zero;
         var anim=player.GetComponentInChildren<Animator>();
         if(anim!=null) anim.SetFloat("Speed", 0f);
+    }
+
+    // Plays this line's recording, if it has one.
+    // Public so StoryPickup pages (S5/S7/S9) can speak too
+    public void PlayVoice(DialogueLine line)
+    {
+        // Cut the last line off, so two voices never overlap
+        StopVoice();
+        if(!line.voiced) return;
+        // "VO/<id>" loads Assets/Audio/Resources/VO/<id>.wav
+        var clip=Resources.Load<AudioClip>("VO/"+line.id);
+        // Not recorded yet: the text still shows, just silent
+        if(clip==null) return;
+        // Deimos talks through the hatch speaker
+        var source=line.speaker=="Deimos"
+            ? radioSource : voiceSource;
+        // No radio source wired yet: play him clean
+        if(source==null) source=voiceSource;
+        if(source==null) return;
+        source.clip=clip;
+        source.Play();
+    }
+
+    // Silences both sources: skipped line, end of talk or Stop
+    public void StopVoice()
+    {
+        if(voiceSource!=null) voiceSource.Stop();
+        if(radioSource!=null) radioSource.Stop();
     }
 
 }
