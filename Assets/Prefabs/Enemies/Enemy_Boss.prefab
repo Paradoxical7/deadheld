@@ -45,7 +45,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 756545fc79c66bb4ca9e0744b648e753, type: 3}
   m_PlayOnAwake: 1
-  m_Volume: 0.3
+  m_Volume: 0.2
   m_Pitch: 1
   Loop: 1
   Mute: 0
@@ -345,9 +345,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1290373508a5fc44da2761a1da0dd11c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyIdentity
-  applyColor: 0
   role: 3
-  stage: 0
+  applyColor: 0
 --- !u!1001 &3732796888464973558
 PrefabInstance:
   m_ObjectHideFlags: 0

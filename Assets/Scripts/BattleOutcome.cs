@@ -59,6 +59,14 @@ public class BattleOutcome : MonoBehaviour
     {
         yield return new WaitForSeconds(winDelay);
 
+        if (GameManager.Instance != null &&
+            GameManager.Instance.pendingEnemyId == "boss_zone1")
+        {
+            SavePlayerHP(false);
+            SceneManager.LoadScene("EndScene");
+            yield break;
+        }
+
         // fallback: find the reward screen even if the field is empty or the object is disabled
         if (rewards == null)
             rewards = FindAnyObjectByType<RewardScreen>(FindObjectsInactive.Include);

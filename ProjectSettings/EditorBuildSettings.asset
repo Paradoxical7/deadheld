@@ -20,5 +20,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Zone1_Greybox_Workspace.unity
     guid: 605fde79756c74e62b105b0e2987afe7
+  - enabled: 1
+    path: Assets/Scenes/EndScene.unity
+    guid: 587aef876b6ce4431bb3b5f1557dfc9d
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
