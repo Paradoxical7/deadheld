@@ -29,6 +29,12 @@ MonoBehaviour:
     effectDuration: 0
     description: 
     hits: 0
+    approach: 0
+    approachDistance: 1.5
+    animTrigger: 
+    hitDelay: 0.5
+    hitInterval: 0.25
+    animDuration: 0
   - moveName: Stab
     energyCost: 0
     damage: 3
@@ -42,6 +48,12 @@ MonoBehaviour:
     effectDuration: 0
     description: 
     hits: 1
+    approach: 1
+    approachDistance: 1.5
+    animTrigger: AttackTrig
+    hitDelay: 0.5
+    hitInterval: 0.25
+    animDuration: 4
   - moveName: Flurry
     energyCost: 1
     damage: 3
@@ -55,6 +67,12 @@ MonoBehaviour:
     effectDuration: 0
     description: 
     hits: 3
+    approach: 1
+    approachDistance: 1.5
+    animTrigger: AttackTrig
+    hitDelay: 0.5
+    hitInterval: 0.25
+    animDuration: 4
   - moveName: Slash
     energyCost: 2
     damage: 10
@@ -68,3 +86,10 @@ MonoBehaviour:
     effectDuration: 0
     description: 
     hits: 1
+    approach: 1
+    approachDistance: 1.5
+    animTrigger: AttackTrig
+    hitDelay: 0.5
+    hitInterval: 0.25
+    animDuration: 4
+  icon: {fileID: 0}
