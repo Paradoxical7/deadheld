@@ -29,6 +29,12 @@ MonoBehaviour:
     effectDuration: 0
     description: 
     hits: 1
+    approach: 1
+    approachDistance: 1.5
+    animTrigger: AttackTrig
+    hitDelay: 0.5
+    hitInterval: 0.25
+    animDuration: 4
   - moveName: Aim
     energyCost: 1
     damage: 0
@@ -42,6 +48,12 @@ MonoBehaviour:
     effectDuration: 0
     description: 
     hits: 1
+    approach: 2
+    approachDistance: 1.5
+    animTrigger: 
+    hitDelay: 0.5
+    hitInterval: 0.25
+    animDuration: 0
   - moveName: Chamber
     energyCost: 1
     damage: 0
@@ -55,6 +67,12 @@ MonoBehaviour:
     effectDuration: 0
     description: 
     hits: 1
+    approach: 2
+    approachDistance: 1.5
+    animTrigger: 
+    hitDelay: 0.5
+    hitInterval: 0.25
+    animDuration: 0
   - moveName: Blast
     energyCost: 3
     damage: 30
@@ -68,3 +86,10 @@ MonoBehaviour:
     effectDuration: 0
     description: 
     hits: 1
+    approach: 1
+    approachDistance: 1.5
+    animTrigger: AttackTrig
+    hitDelay: 0.5
+    hitInterval: 0.25
+    animDuration: 4
+  icon: {fileID: 0}
